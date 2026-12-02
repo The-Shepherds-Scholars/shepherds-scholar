@@ -41,6 +41,7 @@ export default function MapPage() {
   const candidates = place.data?.slug === selected ? place.data.candidates : NO_CANDIDATES;
   const findCounts = useMemo(() => countByPlace(visible), [visible]);
   const offMap = useMemo(() => visible.filter((a) => !onMap(a)), [visible]);
+  const spreadFinds = useMemo(() => visible.filter((a) => a.context === 'spread'), [visible]);
   // An open find that belongs to a place lights up that place's dot.
   const findPlace = selectedFind ? (finds.find((a) => a.slug === selectedFind)?.place_slug ?? null) : null;
   const mapSelected = selectedFind ? findPlace : selected;
@@ -76,7 +77,7 @@ export default function MapPage() {
             have open is the large blue dot.
           </p>
           <FindsSection
-            count={visible.length} offMap={offMap} show={showFinds} onShow={setShowFinds}
+            count={visible.length} offMap={offMap} spread={spreadFinds} show={showFinds} onShow={setShowFinds}
             unreviewed={unreviewedCount} showUnreviewed={showUnreviewed} onShowUnreviewed={setShowUnreviewed}
             pending={artifacts.isPending} error={artifacts.isError} selected={selectedFind} onSelect={selectFind}
           />
@@ -186,11 +187,11 @@ function PlaceChips({ places, selected, onSelect }: { places: PlaceSummary[]; se
 
 /** The finds layer: a toggle, a word on what a find can and can't show, and finds with no map point. */
 function FindsSection(props: {
-  count: number; offMap: Artifact[]; show: boolean; onShow: (v: boolean) => void;
+  count: number; offMap: Artifact[]; spread: Artifact[]; show: boolean; onShow: (v: boolean) => void;
   unreviewed: number; showUnreviewed: boolean; onShowUnreviewed: (v: boolean) => void;
   pending: boolean; error: boolean; selected: string | null; onSelect: (slug: string) => void;
 }) {
-  const { count, offMap, show, onShow, unreviewed, showUnreviewed, onShowUnreviewed, pending, error, selected, onSelect } = props;
+  const { count, offMap, spread, show, onShow, unreviewed, showUnreviewed, onShowUnreviewed, pending, error, selected, onSelect } = props;
   const toggleId = useId();
   const unreviewedId = useId();
   return (
@@ -202,12 +203,18 @@ function FindsSection(props: {
         next to its Scripture verses. A gold diamond marks a find that isn’t tied to a place in the Bible. A find can show that a person, place, or custom was real. It can’t prove
         a matter of faith, so each one says what it shows and how sure scholars are that it is genuine.
       </p>
+      {spread.length > 0 && (
+        <p style={{ margin: '8px 0 0', fontSize: 16 }}>
+          A teal cross, on the Today side only, marks the{' '}
+          <ScholarDefinition term="spreadOfFaith">spread of the faith</ScholarDefinition> after Bible times.
+        </p>
+      )}
       {pending && <Skeleton height={24} />}
       {error && <p className="small-note">The finds couldn’t be loaded. Try again in a minute.</p>}
       {count > 0 && (
         <label htmlFor={toggleId} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, minHeight: 32, cursor: 'pointer' }}>
           <input id={toggleId} type="checkbox" checked={show} onChange={(e) => onShow(e.target.checked)} style={{ width: 18, height: 18 }} />
-          Show {count === 1 ? 'the find' : `${count} finds`} on the map (gold dots and diamonds)
+          Show {count === 1 ? 'the find' : `${count} finds`} on the map{spread.length > 0 ? ' (gold dots, diamonds, and teal crosses)' : ' (gold dots and diamonds)'}
         </label>
       )}
       {unreviewed > 0 && (
@@ -224,6 +231,12 @@ function FindsSection(props: {
             </span>
           </span>
         </label>
+      )}
+      {spread.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <h3 style={subhead}>Spread of the faith (far from the Holy Land: choose one to go there)</h3>
+          <FindList finds={spread} selected={selected} onSelect={onSelect} />
+        </div>
       )}
       {offMap.length > 0 && (
         <div style={{ marginTop: 12 }}>

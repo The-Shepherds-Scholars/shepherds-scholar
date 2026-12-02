@@ -47,6 +47,7 @@ class Artifact:
     data_source: str
     source_url: str | None
     wikidata_id: str | None
+    context: str  # 'biblical', or 'spread': the faith's later spread, shown only on the map's today side
     claims: list[ArtifactClaim] = field(default_factory=list)
 
 
@@ -84,7 +85,7 @@ def list_artifacts(conn: Connection) -> list[Artifact]:
             earliest_year=r.earliest_year, latest_year=r.latest_year, date_label=r.label,
             museum=r.museum, museum_url=r.museum_url, image_url=r.image_url, image_license=r.image_license,
             image_credit=r.image_credit, image_source_url=r.image_source_url, data_source=r.data_source,
-            source_url=r.source_url, wikidata_id=r.wikidata_id, claims=claims.get(r.id, []),
+            source_url=r.source_url, wikidata_id=r.wikidata_id, context=r.context, claims=claims.get(r.id, []),
         )
         for r in conn.execute(text(LIST_SQL))
     ]

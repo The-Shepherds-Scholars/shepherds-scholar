@@ -124,13 +124,52 @@ ARTIFACTS = [
             "the inscription genuine."
         ),
     },
+    # ---- The faith's later spread (context "spread"): shown only on the map's "today" side, and
+    # never evidence for a biblical claim. Find spots are their own coordinates, not a Bible place.
+    {
+        "slug": "nestorian-stele", "name": "Nestorian Stele", "artifact_type": "inscription",
+        "wikidata_id": "Q1554020", "context": "spread",
+        "place_slug": None, "year_discovered": None, "earliest_year": 781, "latest_year": 781,
+        "date_label": "781 CE", "museum": "Beilin Museum (Forest of Stone Steles), Xi'an", "authenticity": "accepted",
+        "find_latitude": 34.16, "find_longitude": 108.56,
+        "description": (
+            "A stone tablet set up in 781 in Chang'an (today's Xi'an) by Christians of the Church of the "
+            "East. Its inscription, in Chinese with some Syriac, tells how Christian teaching reached "
+            "China in 635 with a monk named Alopen."
+        ),
+        "significance": (
+            "Christianity had reached China by the 600s, carried along the Silk Road. It shows how far "
+            "the faith spread after Bible times, not evidence for events in the Bible."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "st-thomas-mount-cross", "name": "St. Thomas Mount cross", "artifact_type": "inscription",
+        "wikidata_id": None, "context": "spread",
+        "place_slug": None, "year_discovered": 1547, "earliest_year": 601, "latest_year": 800,
+        "date_label": "about 7th–8th century CE", "museum": "St. Thomas Church on the Mount, Chennai",
+        "authenticity": "accepted",
+        "find_latitude": 13.00513, "find_longitude": 80.19356,
+        "description": (
+            "A carved stone cross with an inscription in Pahlavi (Middle Persian), found in 1547 at St. "
+            "Thomas Mount near Chennai, India, and set into the wall of the church there. Crosses like it "
+            "are a symbol of India's Saint Thomas Christians."
+        ),
+        "significance": (
+            "Christians in southern India kept ties to the Church of the East in Persia. It shows how far "
+            "the faith spread after Bible times, not evidence that the Apostle Thomas preached in India, "
+            "which rests on tradition."
+        ),
+        "authenticity_note": "The cross is ancient, but scholars date it differently, from about the 6th to the 9th century.",
+    },
 ]
 
 
 def seed(conn: Connection) -> int:
     places = dict(conn.execute(text("SELECT slug, id FROM places")).all())
     for a in ARTIFACTS:
-        row = {k: v for k, v in a.items() if k != "place_slug"}
+        row = {"context": "biblical", "find_latitude": None, "find_longitude": None,
+               **{k: v for k, v in a.items() if k != "place_slug"}}
         row["place_id"] = places.get(a["place_slug"])
         row["source_url"] = f"https://www.wikidata.org/wiki/{a['wikidata_id']}" if a["wikidata_id"] else None
         # A Wikidata import of the same item is replaced by the curated row.
@@ -139,11 +178,11 @@ def seed(conn: Connection) -> int:
             INSERT INTO artifacts (slug, name, artifact_type, description, significance, notes_status,
                                    authenticity, authenticity_note, year_discovered, found_at_place_id,
                                    earliest_year, latest_year, date_label, museum, data_source,
-                                   source_url, wikidata_id)
+                                   source_url, wikidata_id, context, find_latitude, find_longitude)
             VALUES (:slug, :name, :artifact_type, :description, :significance, 'draft',
                     :authenticity, :authenticity_note, :year_discovered, :place_id,
                     :earliest_year, :latest_year, :date_label, :museum, 'curated',
-                    :source_url, :wikidata_id)
+                    :source_url, :wikidata_id, :context, :find_latitude, :find_longitude)
             ON CONFLICT (slug) DO UPDATE SET
                 name = EXCLUDED.name, artifact_type = EXCLUDED.artifact_type,
                 description = EXCLUDED.description, significance = EXCLUDED.significance,
@@ -152,7 +191,11 @@ def seed(conn: Connection) -> int:
                 found_at_place_id = coalesce(EXCLUDED.found_at_place_id, artifacts.found_at_place_id),
                 earliest_year = EXCLUDED.earliest_year, latest_year = EXCLUDED.latest_year,
                 date_label = EXCLUDED.date_label, museum = coalesce(EXCLUDED.museum, artifacts.museum),
-                data_source = 'curated', source_url = EXCLUDED.source_url, wikidata_id = EXCLUDED.wikidata_id
+                data_source = 'curated', source_url = EXCLUDED.source_url, wikidata_id = EXCLUDED.wikidata_id,
+                context = EXCLUDED.context,
+                find_latitude = coalesce(EXCLUDED.find_latitude, artifacts.find_latitude),
+                find_longitude = CASE WHEN EXCLUDED.find_latitude IS NULL THEN artifacts.find_longitude
+                                      ELSE EXCLUDED.find_longitude END
         """), row)
     return len(ARTIFACTS)
 

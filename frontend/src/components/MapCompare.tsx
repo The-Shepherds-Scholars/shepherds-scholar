@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { ChevronsLeftRight } from 'lucide-react';
 import Skeleton from './Skeleton';
 import { placeLabel, type Candidate, type PlaceSummary } from '../lib/places';
-import { countByPlace, groupBySpot, type Artifact } from '../lib/artifacts';
+import { countByPlace, groupBySpot, onMap, type Artifact } from '../lib/artifacts';
 
 // The swipe map from wireframe 4 / design concept page 3: one Leaflet map with two tile layers.
 // Today's map (OpenStreetMap) fills the map; the Roman-era map (DARE) sits on top and is clipped to
@@ -43,6 +43,7 @@ export default function MapCompare({ places, selected, candidates, onSelect, fin
   const placeLayer = useRef<L.LayerGroup | null>(null);
   const candidateLayer = useRef<L.LayerGroup | null>(null);
   const findLayer = useRef<L.LayerGroup | null>(null);
+  const spreadLayer = useRef<L.LayerGroup | null>(null);
   const pctRef = useRef(0.6);
   const [pct, setPct] = useState(0.6);
   const [loaded, setLoaded] = useState(false);
@@ -79,6 +80,10 @@ export default function MapCompare({ places, selected, candidates, onSelect, fin
     placeLayer.current = L.layerGroup().addTo(m);
     candidateLayer.current = L.layerGroup().addTo(m);
     findLayer.current = L.layerGroup().addTo(m);
+    // Finds from the faith's later spread live in their own pane, clipped to the "today" side of
+    // the divider, so they never appear on the Roman-era map.
+    m.createPane(SPREAD_PANE).style.zIndex = '640';
+    spreadLayer.current = L.layerGroup().addTo(m);
     m.on('move zoom resize', () => clip(m, r, pctRef.current));
     map.current = m;
     clip(m, r, pctRef.current);
@@ -168,7 +173,7 @@ export default function MapCompare({ places, selected, candidates, onSelect, fin
   // Finds with no Bible place: one diamond per find spot. Finds at the same spot share a marker; clicking
   // it opens the first, and the panel lists the others. Built from the data alone, so any new
   // artifact (hand-picked or imported) appears with no code change.
-  const groups = useMemo(() => groupBySpot(finds.filter((a) => !a.place_slug)), [finds]);
+  const groups = useMemo(() => groupBySpot(finds.filter((a) => !a.place_slug && a.context !== 'spread')), [finds]);
   useEffect(() => {
     const layer = findLayer.current;
     if (!layer) return;
@@ -196,6 +201,31 @@ export default function MapCompare({ places, selected, candidates, onSelect, fin
     }
   }, [groups, selectedFind]);
 
+  // Finds from the faith's later spread: a teal cross, on the "today" side only (see clip()).
+  const spread = useMemo(() => finds.filter((a) => a.context === 'spread' && onMap(a)), [finds]);
+  useEffect(() => {
+    const layer = spreadLayer.current;
+    if (!layer) return;
+    layer.clearLayers();
+    for (const a of spread) {
+      if (a.latitude === null || a.longitude === null) continue;
+      const label = `Spread of the faith: ${a.name}`;
+      const open = () => onSelectFindRef.current?.(a.slug);
+      L.marker([a.latitude, a.longitude], {
+        icon: spreadIcon(a.slug === selectedFind), pane: SPREAD_PANE, title: label, alt: label, riseOnHover: true,
+      })
+        .bindTooltip(label)
+        .on('click', open)
+        .on('keypress', (e: L.LeafletKeyboardEvent) => {
+          if (e.originalEvent.key === 'Enter' || e.originalEvent.key === ' ') {
+            e.originalEvent.preventDefault();
+            open();
+          }
+        })
+        .addTo(layer);
+    }
+  }, [spread, selectedFind]);
+
   // Focus the map on the selected find.
   useEffect(() => {
     const m = map.current;
@@ -203,9 +233,24 @@ export default function MapCompare({ places, selected, candidates, onSelect, fin
     const a = finds.find((x) => x.slug === selectedFind);
     // A find joined to a place is focused through that place's dot instead.
     if (!a || a.place_slug || a.latitude === null || a.longitude === null) return;
+    const point: L.LatLngTuple = [a.latitude, a.longitude];
+    const zoom = a.context === 'spread' ? 7 : 10;
+    // A find from the faith's spread shows only right of the divider: once the map arrives, move
+    // the divider left of it if it is hidden on the Roman-era side.
+    const reveal = () => {
+      if (a.context !== 'spread') return;
+      const x = m.latLngToContainerPoint(point).x;
+      const width = m.getSize().x;
+      if (x < pctRef.current * width + 30) setPct(Math.max(0.05, (x - 60) / width));
+    };
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) m.setView([a.latitude, a.longitude], 10);
-    else m.flyTo([a.latitude, a.longitude], 10, { duration: 0.8 });
+    if (reduce) {
+      m.setView(point, zoom);
+      reveal();
+    } else {
+      m.once('moveend', reveal);
+      m.flyTo(point, zoom, { duration: 0.8 });
+    }
   }, [selectedFind, finds]);
 
   function pctFromClientX(clientX: number) {
@@ -304,6 +349,23 @@ const NO_FINDS: Artifact[] = [];
 const FIND_GOLD = '#d4a017'; // places with finds, and find diamonds
 const SELECTED_BLUE = '#1565d8'; // the open place or find: a color no other marker uses
 
+const SPREAD_PANE = 'spread';
+const SPREAD_TEAL = '#0f766e';
+
+/** A teal circle with a white cross: a find from the faith's spread after Bible times. */
+function spreadIcon(selected: boolean): L.DivIcon {
+  const size = selected ? 28 : 22;
+  return L.divIcon({
+    className: '',
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html:
+      `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">` +
+      `<circle cx="12" cy="12" r="10.5" fill="${selected ? SELECTED_BLUE : SPREAD_TEAL}" stroke="#fff" stroke-width="2"/>` +
+      `<path d="M12 6v12M7.5 10.5h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  });
+}
+
 /** A gold diamond for a find spot, with a count when several finds share it. */
 function findIcon(selected: boolean, count: number): L.DivIcon {
   const size = selected ? 28 : 20;
@@ -344,12 +406,14 @@ function focusZoom(placeType: string | undefined): number {
   return placeType === 'region' ? 8 : placeType === 'body_of_water' || placeType === 'mountain' ? 9 : 10;
 }
 
-/** Clip the Roman-era layer to the part of the map left of the divider. */
+/** Clip the Roman-era layer to the left of the divider, and finds from the faith's spread to the right. */
 function clip(m: L.Map, layer: L.TileLayer, pct: number) {
-  const container = layer.getContainer();
-  if (!container) return;
   const nw = m.containerPointToLayerPoint([0, 0]);
   const se = m.containerPointToLayerPoint(m.getSize());
   const x = nw.x + (se.x - nw.x) * pct;
-  container.style.clip = `rect(${nw.y}px, ${x}px, ${se.y}px, ${nw.x}px)`;
+  const container = layer.getContainer();
+  if (container) container.style.clip = `rect(${nw.y}px, ${x}px, ${se.y}px, ${nw.x}px)`;
+  // The faith's later spread belongs to today's map: clip its pane to the right of the divider.
+  const spread = m.getPane(SPREAD_PANE);
+  if (spread) spread.style.clip = `rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
 }

@@ -59,7 +59,7 @@ proves a matter of faith, and the tables are built so the site can't present one
 
 | Table | Holds | Why it's designed this way |
 |---|---|---|
-| `artifacts` | Name, type (`inscription`, `coin`, `ossuary`, `building`, `manuscript`, `object`), a description, what it shows (`significance`), draft or checked status, authenticity and a note on it, year discovered, find site (`found_at_place_id`) and find coordinates, date range in astronomical years with a label, museum and its link, photo with license, credit, and Commons page, and where the row came from (`curated`, or `wikidata` with the Wikidata id) | 7 curated artifacts to start. Wikidata imports are added weekly. Mirrors `places`: the import never overwrites a curated row, and one Wikidata item can only be in the table once |
+| `artifacts` | Name, type (`inscription`, `coin`, `ossuary`, `building`, `manuscript`, `object`), a description, what it shows (`significance`), draft or checked status, authenticity and a note on it, year discovered, find site (`found_at_place_id`) and find coordinates, date range in astronomical years with a label, museum and its link, photo with license, credit, and Commons page, and where the row came from (`curated`, or `wikidata` with the Wikidata id) | 9 curated artifacts to start (7 from the world of the Bible, 2 from the faith’s later spread). Wikidata imports are added weekly. Mirrors `places`: the import never overwrites a curated row, and one Wikidata item can only be in the table once |
 | `claim_artifacts` | Which artifacts bear on which claims, using the same roles as `claim_sources` (states, supports, contextualizes, challenges, discusses), with a note | Shows which finds support a claim and which only give context |
 
 **Authenticity** is one of:
@@ -71,11 +71,19 @@ proves a matter of faith, and the tables are built so the site can't present one
 | `forgery` | Shown to be fake | Kept so the site can say so |
 | `unreviewed` | Imported from Wikidata and not yet checked by a person | "Being checked" |
 
+**Context** (`context`) is one of:
+
+| Value | Meaning | On the site |
+|---|---|---|
+| `biblical` | From the world the Bible describes. The default | Gold dots and diamonds, on both sides of the map |
+| `spread` | From Christianity spreading after Bible times, such as the Nestorian Stele in China (781) | A teal cross on the map’s Today side only, labeled “Spread of the faith”; never evidence for a claim |
+
 Rules the database enforces:
 
-- Only an `accepted` artifact can `state` or `support` a claim. A trigger blocks such a link to any
-  other artifact, and also blocks changing a linked artifact away from `accepted` until its links
-  are changed.
+- Only an `accepted` artifact with context `biblical` can `state` or `support` a claim. A trigger
+  blocks such a link to any other artifact, and also blocks changing a linked artifact’s
+  authenticity or context until its links are changed. A `spread` find can still give background
+  (`contextualizes`).
 - A photo can't be stored without its license and the link to its Commons page.
 - If a find spot has coordinates, both latitude and longitude are set. When it has none, the site
   uses the find site's location.

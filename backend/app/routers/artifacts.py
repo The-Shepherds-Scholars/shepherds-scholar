@@ -43,6 +43,7 @@ class ArtifactOut(BaseModel):
     data_source: str
     source_url: str | None
     wikidata_id: str | None
+    context: str
     claims: list[ArtifactClaimOut]
 
 

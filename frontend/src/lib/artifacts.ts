@@ -7,6 +7,8 @@ import type { GlossaryTerm } from '../data/glossary';
 // says what it shows (significance) and how sure scholars are that it is genuine (authenticity).
 export type Authenticity = 'accepted' | 'debated' | 'forgery' | 'unreviewed';
 export type ArtifactType = 'inscription' | 'coin' | 'ossuary' | 'building' | 'manuscript' | 'object';
+/** biblical: the world of the Bible. spread: Christianity spreading after Bible times (map's today side only). */
+export type ArtifactContext = 'biblical' | 'spread';
 export type EvidenceRole = 'states' | 'supports' | 'contextualizes' | 'challenges' | 'discusses';
 
 export interface ArtifactClaim {
@@ -44,6 +46,7 @@ export interface Artifact {
   data_source: 'curated' | 'wikidata';
   source_url: string | null;
   wikidata_id: string | null;
+  context: ArtifactContext; // 'spread' finds show only on the today side, and never as evidence
   claims: ArtifactClaim[];
 }
 

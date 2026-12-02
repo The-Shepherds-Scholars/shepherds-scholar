@@ -449,6 +449,14 @@ export const GLOSSARY = {
     icon: BookOpen,
   },
 
+  // ---- Archaeological finds: the faith's later spread (artifacts.context = 'spread') ------------
+  spreadOfFaith: {
+    term: "Spread of the faith",
+    definition: "A find from after Bible times that shows Christianity reaching new lands, such as China or India. These finds sit only on the Today side of the map.",
+    moreInfo: "They show how far the faith traveled, not that events in the Bible happened. So they are never used as evidence for a statement on this site.",
+    icon: Church,
+  },
+
   // ---- The six claim labels (claims.claim_type) ----------------------------------------------
   claimScripture: {
     term: "Scripture",

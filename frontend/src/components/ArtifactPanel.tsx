@@ -52,8 +52,17 @@ export default function ArtifactPanel({ slug, artifacts, pending, onSelect, onSe
 
   return (
     <article style={{ marginTop: 20 }}>
-      <p className="small-note" style={{ margin: 0 }}>Archaeological find</p>
+      <p className="small-note" style={{ margin: 0 }}>
+        {a.context === 'spread' ? <ScholarDefinition term="spreadOfFaith">Spread of the faith</ScholarDefinition> : 'Archaeological find'}
+      </p>
       <h2 style={{ margin: '2px 0 0', fontSize: 30 }}>{a.name}</h2>
+
+      {a.context === 'spread' && (
+        <p className="status-note" role="note" style={{ margin: '12px 0 0', fontSize: 16 }}>
+          From after Bible times. It shows how Christianity spread to new lands, not evidence for events in
+          the Bible, so it appears only on the Today side of the map.
+        </p>
+      )}
 
       {hasPhoto && (
         <figure style={{ margin: '14px 0 0' }}>

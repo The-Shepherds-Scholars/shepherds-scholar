@@ -40,7 +40,10 @@ def test_seed_is_repeatable_and_links_loaded_places(conn):
     seed(conn)
     seed(conn)  # no duplicates
     found = artifacts.list_artifacts(conn)
-    assert len(found) == 7 and all(a.data_source == "curated" and a.notes_status == "draft" for a in found)
+    assert len(found) == 9 and all(a.data_source == "curated" and a.notes_status == "draft" for a in found)
+    assert [a.slug for a in found if a.context == "spread"] == ["nestorian-stele", "st-thomas-mount-cross"]
+    stele = _artifact(conn, "nestorian-stele")
+    assert stele.place_slug is None and (stele.latitude, stele.longitude) == (34.16, 108.56)  # its own find spot
     caiaphas = _artifact(conn, "caiaphas-ossuary")
     assert caiaphas.place_slug == "jerusalem" and caiaphas.latitude == 31.7781  # the place's location
     assert _artifact(conn, "pilate-stone").place_slug is None  # Caesarea comes from the OpenBible import
@@ -61,6 +64,19 @@ def test_only_accepted_artifacts_can_support_a_claim(conn):
         with conn.begin_nested():
             conn.execute(text("UPDATE artifacts SET authenticity = 'debated' WHERE slug = 'pilate-stone'"))
     assert [c.evidence_role for c in _artifact(conn, "pilate-stone").claims] == ["supports"]
+
+
+def test_a_find_from_the_later_spread_of_the_faith_never_supports_a_claim(conn):
+    seed(conn)
+    claim = _claim(conn)
+    _link(conn, claim, "nestorian-stele", "contextualizes")  # background is fine
+    with pytest.raises(DBAPIError, match="Only an accepted artifact from the world of the Bible"):
+        with conn.begin_nested():
+            _link(conn, claim, "nestorian-stele", "supports")
+    _link(conn, claim, "pilate-stone", "supports")
+    with pytest.raises(DBAPIError, match="supports a claim"):
+        with conn.begin_nested():
+            conn.execute(text("UPDATE artifacts SET context = 'spread' WHERE slug = 'pilate-stone'"))
 
 
 def test_claims_on_unpublished_events_stay_hidden(conn):
