@@ -1,4 +1,4 @@
-// Site search over data the site already has: places and finds (the same /data files the map
+// Site search over data the site already has: people and events, places and finds (the same /data files the map
 // uses), glossary terms, and the site's pages. It runs in the browser, so it's instant and never
 // wakes the API. There is no AI: results are only what the site holds.
 //
@@ -14,7 +14,7 @@
 
 export const MAX_QUERY = 100;
 
-export type SearchKind = 'place' | 'find' | 'term' | 'page';
+export type SearchKind = 'book' | 'person' | 'event' | 'place' | 'find' | 'term' | 'page';
 
 export interface SearchItem {
   kind: SearchKind;

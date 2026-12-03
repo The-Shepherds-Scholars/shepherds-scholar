@@ -44,3 +44,15 @@ jobs:
 
       - name: Load the hand-picked artifacts
         run: python -m scripts.seed_artifacts
+
+      - name: Import people and events from Theographic
+        run: python -m scripts.import_theographic
+
+      - name: Load the hand-picked evidence for people and events
+        run: python -m scripts.seed_evidence
+
+      - name: Load the books of the Bible and their chapters
+        run: python -m scripts.seed_books
+
+      - name: Load people and events from the deuterocanonical books
+        run: python -m scripts.seed_deuterocanon

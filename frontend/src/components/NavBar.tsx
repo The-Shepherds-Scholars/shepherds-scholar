@@ -12,6 +12,7 @@ const LINKS: Array<[string, string]> = [
   ['/timeline', 'Timeline'],
   ['/map', 'Then and now map'],
   ['/readings', 'Daily readings'],
+  ['/books', 'Books of the Bible'],
   ['/mass', 'Guide to Mass'],
   ['/miracles', 'Miracles'],
   ['/angels', 'Angels and demons'],

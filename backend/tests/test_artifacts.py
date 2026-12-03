@@ -40,7 +40,7 @@ def test_seed_is_repeatable_and_links_loaded_places(conn):
     seed(conn)
     seed(conn)  # no duplicates
     found = artifacts.list_artifacts(conn)
-    assert len(found) == 9 and all(a.data_source == "curated" and a.notes_status == "draft" for a in found)
+    assert len(found) == 21 and all(a.data_source == "curated" and a.notes_status == "draft" for a in found)
     assert [a.slug for a in found if a.context == "spread"] == ["nestorian-stele", "st-thomas-mount-cross"]
     stele = _artifact(conn, "nestorian-stele")
     assert stele.place_slug is None and (stele.latitude, stele.longitude) == (34.16, 108.56)  # its own find spot
@@ -60,7 +60,7 @@ def test_only_accepted_artifacts_can_support_a_claim(conn):
     with pytest.raises(DBAPIError, match="Only an accepted artifact"):
         with conn.begin_nested():
             _link(conn, claim, "james-ossuary", "supports")
-    with pytest.raises(DBAPIError, match="supports a claim"):
+    with pytest.raises(DBAPIError, match="is used as evidence"):
         with conn.begin_nested():
             conn.execute(text("UPDATE artifacts SET authenticity = 'debated' WHERE slug = 'pilate-stone'"))
     assert [c.evidence_role for c in _artifact(conn, "pilate-stone").claims] == ["supports"]
@@ -74,7 +74,7 @@ def test_a_find_from_the_later_spread_of_the_faith_never_supports_a_claim(conn):
         with conn.begin_nested():
             _link(conn, claim, "nestorian-stele", "supports")
     _link(conn, claim, "pilate-stone", "supports")
-    with pytest.raises(DBAPIError, match="supports a claim"):
+    with pytest.raises(DBAPIError, match="is used as evidence"):
         with conn.begin_nested():
             conn.execute(text("UPDATE artifacts SET context = 'spread' WHERE slug = 'pilate-stone'"))
 
@@ -190,7 +190,7 @@ def test_save_imports_new_finds_and_only_fills_empty_curated_fields(conn):
 def test_export_writes_the_same_json_as_the_api(conn, tmp_path):
     seed_places(conn)
     seed(conn)
-    assert export(conn, tmp_path) == {"places": 5, "artifacts": 7}
+    assert export(conn, tmp_path) == {"places": 5, "artifacts": 21, "people": 0, "events": 0, "books": 73}
     app.dependency_overrides[get_conn] = lambda: conn
     try:
         client = TestClient(app)
@@ -198,7 +198,7 @@ def test_export_writes_the_same_json_as_the_api(conn, tmp_path):
         assert json.loads((tmp_path / "places" / "emmaus.json").read_text()) == client.get("/api/v1/places/emmaus").json()
         exported = json.loads((tmp_path / "artifacts.json").read_text())
         assert exported == client.get("/api/v1/artifacts").json()
-        assert exported[0]["slug"] == "siloam-inscription"  # curated first, oldest first
+        assert exported[0]["slug"] == "tel-dan-stele"  # curated first, oldest first
     finally:
         app.dependency_overrides.clear()
 

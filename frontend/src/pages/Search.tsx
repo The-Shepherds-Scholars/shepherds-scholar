@@ -6,14 +6,19 @@ import { BeingChecked, ComingSoon } from '../components/StatusTag';
 import { GLOSSARY, type GlossaryEntry, type GlossaryTerm } from '../data/glossary';
 import { SITE_PAGES, type SitePage } from '../data/sitePages';
 import { ARTIFACT_TYPE, AUTHENTICITY, countByPlace, useArtifacts, type Artifact } from '../lib/artifacts';
+import { useBooks, type BookSummary } from '../lib/books';
+import { ATTESTED, useEvents, usePeople, type EventSummary, type PersonSummary } from '../lib/people';
 import { CONFIDENCE, placeLabel, usePlaces, type PlaceSummary } from '../lib/places';
 import { MAX_QUERY, buildIndex, closeMatches, search, type SearchHit, type SearchItem, type SearchKind } from '../lib/search';
 
-// One search box for everything the site already holds: places, archaeological finds, glossary
-// terms, and pages. Results come only from the site's own data; when nothing matches, the page
+// One search box for everything the site already holds: people and events in the Bible, places,
+// archaeological finds, glossary terms, and pages. Results come only from the site's own data; when nothing matches, the page
 // says so plainly instead of guessing.
 
 type Item =
+  | (SearchItem & { kind: 'book'; book: BookSummary })
+  | (SearchItem & { kind: 'person'; person: PersonSummary })
+  | (SearchItem & { kind: 'event'; event: EventSummary })
   | (SearchItem & { kind: 'place'; place: PlaceSummary })
   | (SearchItem & { kind: 'find'; find: Artifact })
   | (SearchItem & { kind: 'term'; term: GlossaryTerm })
@@ -21,14 +26,22 @@ type Item =
 
 const GROUPS: Array<{ kind: SearchKind; heading: string }> = [
   { kind: 'page', heading: 'Pages' },
+  { kind: 'book', heading: 'Books of the Bible' },
+  { kind: 'person', heading: 'People in the Bible' },
+  { kind: 'event', heading: 'Events in the Bible' },
   { kind: 'place', heading: 'Places in the Bible' },
   { kind: 'find', heading: 'Archaeological finds' },
   { kind: 'term', heading: 'Glossary terms' },
 ];
 const FIRST_SHOWN = 8;
-const rank = (g: { kind: SearchKind; hits: SearchHit[] }) => g.hits[0].score + (g.kind === 'page' ? 15 : 0);
+// Pages and books get a small head start, so "mass" leads with the guide to Mass and "john" with
+// the Gospel of John rather than the many people named John.
+const rank = (g: { kind: SearchKind; hits: SearchHit[] }) => g.hits[0].score + (g.kind === 'page' ? 15 : g.kind === 'book' ? 10 : 0);
 const NO_PLACES: PlaceSummary[] = [];
 const NO_FINDS: Artifact[] = [];
+const NO_PEOPLE: PersonSummary[] = [];
+const NO_EVENTS: EventSummary[] = [];
+const NO_BOOKS: BookSummary[] = [];
 
 export default function Search() {
   // The box keeps its own text and copies it to the address (?q=) after each change. Reading the
@@ -54,10 +67,27 @@ export default function Search() {
   const artifacts = useArtifacts();
   const allPlaces = places.data ?? NO_PLACES;
   const finds = artifacts.data ?? NO_FINDS;
+  const people = usePeople();
+  const events = useEvents();
+  const everyone = people.data ?? NO_PEOPLE;
+  const allEvents = events.data ?? NO_EVENTS;
+  const books = useBooks();
+  const allBooks = books.data ?? NO_BOOKS;
 
   const index = useMemo(() => buildIndex<Item>([
     ...SITE_PAGES.map((page): Item => ({
       kind: 'page', id: page.path, title: page.title, aliases: page.keywords, text: [page.description, ...page.keywords], page,
+    })),
+    ...allBooks.map((book): Item => ({
+      kind: 'book', id: book.slug, title: book.name, aliases: [book.code, ...book.other_names],
+      text: [book.description ?? ''], book,
+    })),
+    ...everyone.map((person): Item => ({
+      kind: 'person', id: person.slug, title: person.name, aliases: person.alternate_names,
+      text: [person.known_for ?? ''], person,
+    })),
+    ...allEvents.map((event): Item => ({
+      kind: 'event', id: event.slug, title: event.title, aliases: [], text: [event.first_reference ?? ''], event,
     })),
     ...allPlaces.map((place): Item => ({
       kind: 'place', id: place.slug, title: placeLabel(place),
@@ -71,15 +101,18 @@ export default function Search() {
     ...(Object.keys(GLOSSARY) as GlossaryTerm[]).map((term): Item => ({
       kind: 'term', id: term, title: GLOSSARY[term].term, aliases: [], text: [GLOSSARY[term].definition], term,
     })),
-  ]), [allPlaces, finds]);
+  ]), [allBooks, everyone, allEvents, allPlaces, finds]);
 
   const findCounts = useMemo(() => countByPlace(finds.filter((a) => a.authenticity !== 'unreviewed')), [finds]);
   // Results follow the box a moment behind when the browser is busy, so typing never stutters.
   const deferred = useDeferredValue(query);
   const hits = useMemo(() => search(index, deferred, 200), [index, deferred]);
   const close = useMemo(() => (hits.length === 0 ? closeMatches(index, deferred) : []), [index, deferred, hits.length]);
-  const loading = places.isPending || artifacts.isPending;
+  const loading = places.isPending || artifacts.isPending || people.isPending || events.isPending || books.isPending;
   const trimmed = deferred.trim().slice(0, MAX_QUERY);
+  const failed = [
+    books.isError && 'books', people.isError && 'people', events.isError && 'events', places.isError && 'places', artifacts.isError && 'finds',
+  ].filter(Boolean) as string[];
 
   // Groups with the best match first. A page gets a small head start, so a search for "mass"
   // leads with the guide to Mass rather than the glossary entry for the word.
@@ -92,7 +125,7 @@ export default function Search() {
     <main>
       <h1>Search</h1>
       <p className="lead">
-        Find places in the Bible, archaeological finds, glossary terms, and pages, all in one box.
+        Find books, people, events, and places in the Bible, archaeological finds, glossary terms, and pages, all in one box.
       </p>
 
       <form role="search" onSubmit={(e) => e.preventDefault()} style={{ marginTop: 24, maxWidth: 640 }}>
@@ -102,7 +135,7 @@ export default function Search() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Try Capernaum, Pilate, ossuary, or Mass"
+          placeholder="Try Pilate, Hezekiah, Capernaum, or ossuary"
           autoComplete="off"
           maxLength={MAX_QUERY}
           autoFocus
@@ -110,10 +143,9 @@ export default function Search() {
         />
       </form>
 
-      {(places.isError || artifacts.isError) && (
+      {failed.length > 0 && (
         <p className="status-note" role="note" style={{ marginTop: 16, maxWidth: '64ch' }}>
-          {places.isError && artifacts.isError ? 'Places and finds' : places.isError ? 'Places' : 'Finds'} couldn’t be
-          loaded, so they’re left out of these results. Try again in a minute.
+          Some results couldn’t be loaded ({failed.join(', ')}), so they’re left out. Try again in a minute.
         </p>
       )}
 
@@ -164,7 +196,9 @@ function Group({ heading, hits, findCounts }: { heading: string; hits: SearchHit
   );
 }
 
-const KIND_LABEL: Record<SearchKind, string> = { page: 'Page', place: 'Place', find: 'Find', term: 'Glossary term' };
+const KIND_LABEL: Record<SearchKind, string> = {
+  book: 'Book', person: 'Person', event: 'Event', page: 'Page', place: 'Place', find: 'Find', term: 'Glossary term',
+};
 
 function ResultList({ hits, findCounts, showKind = false }: { hits: SearchHit<Item>[]; findCounts: Map<string, number>; showKind?: boolean }) {
   return (
@@ -181,6 +215,49 @@ function ResultList({ hits, findCounts, showKind = false }: { hits: SearchHit<It
 
 function Result({ item, findCounts }: { item: Item; findCounts: Map<string, number> }) {
   switch (item.kind) {
+    case 'book': {
+      const b = item.book;
+      return (
+        <>
+          <Link to={`/books/${encodeURIComponent(b.slug)}`} style={titleLink}>{b.name}</Link>
+          {b.description && <p style={{ ...detail, color: 'inherit' }}>{b.description}</p>}
+          <p style={detail}>
+            Book of the {b.testament === 'OT' ? 'Old' : 'New'} Testament
+            {b.canon_status === 'deuterocanonical' && <> · <ScholarDefinition term="deuterocanonical">deuterocanonical</ScholarDefinition></>}
+            {b.other_names.length > 0 && <> · also called {b.other_names.join(', ')}</>}
+          </p>
+        </>
+      );
+    }
+    case 'person': {
+      const p = item.person;
+      const attested = ATTESTED[p.attested_outside_scripture];
+      return (
+        <>
+          <Link to={`/people/${encodeURIComponent(p.slug)}`} style={titleLink}>{p.name}</Link>
+          {p.known_for && <p style={{ ...detail, color: 'inherit' }}>{p.known_for}</p>}
+          <p style={detail}>
+            Person in the Bible{p.verse_count > 0 && <> · {p.verse_count === 1 ? '1 verse' : `${p.verse_count} verses`}</>}
+            {p.first_reference && <>{p.verse_count > 0 ? ', first in' : ' · in'} {p.first_reference}</>}
+            {p.attested_outside_scripture !== 'unassessed' && (
+              <> · <ScholarDefinition term={attested.term}>{attested.label}</ScholarDefinition></>
+            )}
+          </p>
+        </>
+      );
+    }
+    case 'event': {
+      const e = item.event;
+      return (
+        <>
+          <Link to={`/events/${encodeURIComponent(e.slug)}`} style={titleLink}>{e.title}</Link>
+          <p style={detail}>
+            Event in the Bible{e.first_reference && <> · {e.first_reference}</>}
+            {e.claim_count > 0 && <> · evidence from outside the Bible</>}
+          </p>
+        </>
+      );
+    }
     case 'page':
       return (
         <>
@@ -261,11 +338,13 @@ function Covered({ compact = false }: { compact?: boolean }) {
     <div style={{ marginTop: compact ? 14 : 0 }}>
       <p style={{ margin: 0, fontWeight: compact ? 500 : 400 }}>{compact ? 'Search covers:' : 'You can search:'}</p>
       <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+        <li>Books of the Bible, by their modern or Douay-Rheims names, like Sirach or Ecclesiasticus</li>
+        <li>People in the Bible, by any of their names</li>
+        <li>Events in the Bible, like the Crucifixion or the return from exile</li>
         <li>Places named in the Bible, by their Bible name or today’s</li>
         <li>Archaeological finds, by name, place, museum, or what they show</li>
         <li>Glossary terms, like <ScholarDefinition term="artOssuary">ossuary</ScholarDefinition></li>
         <li>The site’s pages, like the guide to Mass or the daily readings</li>
-        <li>Events and people in the Bible <ComingSoon /></li>
       </ul>
     </div>
   );

@@ -124,6 +124,196 @@ ARTIFACTS = [
             "the inscription genuine."
         ),
     },
+    # ---- Finds that name people and events in the Bible, used as evidence by scripts/seed_evidence.py.
+    # Several were found far from the Holy Land (Nineveh, Babylon, Delphi). Where the find spot is a
+    # place in the Bible it is set here; otherwise the Wikidata import fills it in.
+    {
+        "slug": "tel-dan-stele", "name": "Tel Dan Stele", "artifact_type": "inscription", "wikidata_id": "Q516354",
+        "place_slug": "dan", "year_discovered": 1993, "earliest_year": -899, "latest_year": -800,
+        "date_label": "9th century BCE", "museum": "Israel Museum, Jerusalem", "authenticity": "accepted",
+        "description": (
+            "Pieces of a basalt victory monument set up by an Aramean king, found at Tel Dan in northern "
+            "Israel in 1993 and 1994. Its Aramaic inscription boasts of defeating the king of Israel and "
+            "a king of the \"House of David.\""
+        ),
+        "significance": (
+            "Most scholars read it as the earliest mention of David outside the Bible: the royal family of "
+            "Judah was known by his name about 150 years after his time."
+        ),
+        "authenticity_note": (
+            "The stone is accepted as genuine. Most scholars read the words \"bytdwd\" as \"House of "
+            "David\"; a few have proposed other readings."
+        ),
+    },
+    {
+        "slug": "mesha-stele", "name": "Mesha Stele", "artifact_type": "inscription", "wikidata_id": "Q724954",
+        "place_slug": None, "year_discovered": 1868, "earliest_year": -849, "latest_year": -829,
+        "date_label": "about 840 BCE", "museum": "Louvre, Paris", "authenticity": "accepted",
+        "description": (
+            "A black basalt stone set up by King Mesha of Moab, found at Dhiban in Jordan in 1868. Its "
+            "inscription tells how Mesha freed Moab from Israel, which had ruled it under Omri and his son."
+        ),
+        "significance": (
+            "Omri was a real king of Israel, and Moab did rebel against Israel, as 2 Kings 3 describes, "
+            "though the two accounts tell the story from opposite sides."
+        ),
+        "authenticity_note": (
+            "Genuine. The stone was broken soon after it was found and was pieced back together, partly "
+            "from a paper impression made before it broke."
+        ),
+    },
+    {
+        "slug": "kurkh-monolith", "name": "Kurkh Monolith of Shalmaneser III", "artifact_type": "inscription",
+        "wikidata_id": "Q1793123", "place_slug": None, "year_discovered": 1861, "earliest_year": -852,
+        "latest_year": -851, "date_label": "about 852 BCE", "museum": "British Museum, London",
+        "authenticity": "accepted",
+        "description": (
+            "A stone monument of the Assyrian king Shalmaneser III, found at Kurkh in southeastern Turkey "
+            "in 1861. It describes his battle against an alliance of kings at Qarqar in 853 BCE."
+        ),
+        "significance": (
+            "It names \"Ahab the Israelite\" among his enemies, with 2,000 chariots and 10,000 soldiers. "
+            "It is one of the earliest mentions of a king of Israel outside the Bible."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "black-obelisk", "name": "Black Obelisk of Shalmaneser III", "artifact_type": "inscription",
+        "wikidata_id": "Q1471650", "place_slug": "calah", "year_discovered": 1846, "earliest_year": -826,
+        "latest_year": -826, "date_label": "about 827 BCE", "museum": "British Museum, London",
+        "authenticity": "accepted",
+        "description": (
+            "A black limestone pillar of the Assyrian king Shalmaneser III, found at Nimrud (biblical "
+            "Calah) in Iraq in 1846. Its carved panels show rulers bringing him tribute."
+        ),
+        "significance": (
+            "One panel names \"Jehu son of Omri\" and shows a man bowing before the king, perhaps Jehu "
+            "or his envoy. It may be the only surviving picture of a king of Israel or his envoy."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "sennacherib-prism", "name": "Sennacherib's Annals (Taylor Prism)", "artifact_type": "inscription",
+        "wikidata_id": None, "place_slug": "nineveh", "year_discovered": 1830, "earliest_year": -690,
+        "latest_year": -690, "date_label": "about 691 BCE", "museum": "British Museum, London",
+        "authenticity": "accepted",
+        "description": (
+            "A six-sided clay prism recording the campaigns of the Assyrian king Sennacherib, found at "
+            "Nineveh in 1830. Other copies of the same text are in Chicago and Jerusalem."
+        ),
+        "significance": (
+            "It describes his attack on Judah in 701 BCE: he says he took 46 of Hezekiah's walled towns "
+            "and shut Hezekiah up in Jerusalem \"like a bird in a cage.\" Like 2 Kings 18–19, it doesn't "
+            "say he took Jerusalem."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "lachish-reliefs", "name": "Lachish reliefs", "artifact_type": "object", "wikidata_id": "Q17007389",
+        "place_slug": "nineveh", "year_discovered": None, "earliest_year": -699, "latest_year": -680,
+        "date_label": "about 700–681 BCE", "museum": "British Museum, London", "authenticity": "accepted",
+        "description": (
+            "Carved stone panels from Sennacherib's palace at Nineveh showing his army besieging and "
+            "capturing Lachish, the second city of Judah, in 701 BCE."
+        ),
+        "significance": (
+            "The siege of Lachish that 2 Kings 18:14 and 2 Chronicles 32:9 mention was real. The panels "
+            "show the attack, the captives, and the plunder."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "hezekiah-seal-impression", "name": "Hezekiah's seal impression", "artifact_type": "inscription",
+        "wikidata_id": None, "place_slug": "ophel", "year_discovered": 2009, "earliest_year": -726,
+        "latest_year": -697, "date_label": "about 727–698 BCE", "museum": None, "authenticity": "accepted",
+        "description": (
+            "A small clay seal impression, about a centimeter across, found in 2009 in excavations at the "
+            "Ophel, beside the Temple Mount in Jerusalem. It was announced in 2015."
+        ),
+        "significance": (
+            "Its Hebrew inscription reads \"Belonging to Hezekiah [son of] Ahaz, king of Judah,\" the king "
+            "of 2 Kings 18–20."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "babylonian-chronicle", "name": "Babylonian Chronicle of Nebuchadnezzar's early years",
+        "artifact_type": "inscription", "wikidata_id": None, "place_slug": None, "year_discovered": None,
+        "earliest_year": None, "latest_year": None, "date_label": "covers 605–594 BCE",
+        "museum": "British Museum, London", "authenticity": "accepted",
+        "description": (
+            "A clay tablet, one of the Babylonian Chronicles, which record the main events of each "
+            "king's reign year by year. This one covers the first eleven years of Nebuchadnezzar II."
+        ),
+        "significance": (
+            "It records that in his seventh year (597 BCE) Nebuchadnezzar besieged \"the city of Judah,\" "
+            "captured it, seized its king, and appointed a king of his own choice, as 2 Kings 24:10–17 tells."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "jehoiachin-ration-tablets", "name": "Jehoiachin's ration tablets", "artifact_type": "inscription",
+        "wikidata_id": "Q16851192", "place_slug": None, "year_discovered": None, "earliest_year": -594,
+        "latest_year": -569, "date_label": "about 595–570 BCE", "museum": "Vorderasiatisches Museum, Berlin",
+        "authenticity": "accepted",
+        "description": (
+            "Clay tablets from a royal storehouse in Babylon, listing oil and food given to captives and "
+            "foreigners at Nebuchadnezzar's court."
+        ),
+        "significance": (
+            "They list rations for \"Jehoiachin, king of Judah\" and his sons, a captive king living in "
+            "Babylon as 2 Kings 24–25 describes."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "cyrus-cylinder", "name": "Cyrus Cylinder", "artifact_type": "inscription", "wikidata_id": "Q405008",
+        "place_slug": None, "year_discovered": 1879, "earliest_year": -538, "latest_year": -537,
+        "date_label": "about 539–538 BCE", "museum": "British Museum, London", "authenticity": "accepted",
+        "description": (
+            "A clay cylinder written in Babylonian cuneiform after Cyrus the Great of Persia took Babylon "
+            "in 539 BCE, found at Babylon in 1879."
+        ),
+        "significance": (
+            "Cyrus says he let peoples who had been carried off to Babylon go home and rebuild their "
+            "shrines. It doesn't mention the Jews, but it matches the policy behind the decree in Ezra 1."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "gallio-inscription", "name": "Gallio Inscription (Delphi)", "artifact_type": "inscription",
+        "wikidata_id": "Q5254406", "place_slug": None, "year_discovered": None, "earliest_year": 51,
+        "latest_year": 52, "date_label": "about 52 CE", "museum": "Delphi Archaeological Museum",
+        "authenticity": "accepted",
+        "description": (
+            "Pieces of a letter from the emperor Claudius carved in stone at Delphi, Greece. It names "
+            "Gallio as proconsul of Achaia, the Roman province that included Corinth."
+        ),
+        "significance": (
+            "Gallio judged Paul's case in Corinth (Acts 18:12–17). Because the letter can be dated to about "
+            "52 CE, it is a fixed point for dating Paul's travels."
+        ),
+        "authenticity_note": None,
+    },
+    {
+        "slug": "heliodorus-stele", "name": "Heliodorus Stele", "artifact_type": "inscription",
+        "wikidata_id": "Q12408567", "place_slug": "mareshah", "year_discovered": None, "earliest_year": -177,
+        "latest_year": -177, "date_label": "about 178 BCE", "museum": "Israel Museum, Jerusalem",
+        "authenticity": "accepted",
+        "description": (
+            "A limestone stele carved with a royal letter from the Seleucid king Seleucus IV to his chief "
+            "minister Heliodorus, about putting a new official in charge of the temples of the region. "
+            "Its pieces come from Maresha (biblical Mareshah) in Israel."
+        ),
+        "significance": (
+            "Heliodorus was a real minister of Seleucus IV, the official who, in 2 Maccabees 3, is sent to "
+            "seize the Temple treasury in Jerusalem."
+        ),
+        "authenticity_note": (
+            "Genuine. Its lower part first appeared on the antiquities market; matching pieces found in "
+            "excavations at Maresha confirmed where it came from."
+        ),
+    },
     # ---- The faith's later spread (context "spread"): shown only on the map's "today" side, and
     # never evidence for a biblical claim. Find spots are their own coordinates, not a Bible place.
     {

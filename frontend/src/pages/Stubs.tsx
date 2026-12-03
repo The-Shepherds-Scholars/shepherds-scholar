@@ -10,14 +10,6 @@ export const Timeline = () => (
     coming="Events, with honest date ranges and their sources, are being researched one at a time."
   />
 );
-export const EventDetail = () => (
-  <PageStub
-    title="Event"
-    wireframe={3}
-    intro="One event: what Scripture says, what history shows, and how it connects."
-    coming="Each event will list its statements with their labels and sources."
-  />
-);
 export const Pathway = () => (
   <PageStub
     title="Guided pathway"

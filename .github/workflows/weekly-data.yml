@@ -58,6 +58,14 @@ jobs:
         continue-on-error: true
         run: python -m scripts.import_wikidata_artifacts
 
+      - name: Import people and events from Theographic
+        continue-on-error: true
+        run: python -m scripts.import_theographic
+
+      - name: Fill in artwork for hand-picked people from Wikidata
+        continue-on-error: true
+        run: python -m scripts.import_people_images
+
       - name: Export the map's data to static files
         run: python -m scripts.export_static_data
 

@@ -17,6 +17,12 @@ class ArtifactClaimOut(BaseModel):
     event_title: str
 
 
+class ArtifactPersonOut(BaseModel):
+    slug: str
+    name: str
+    evidence_role: str
+
+
 class ArtifactOut(BaseModel):
     slug: str
     name: str
@@ -45,10 +51,12 @@ class ArtifactOut(BaseModel):
     wikidata_id: str | None
     context: str
     claims: list[ArtifactClaimOut]
+    people: list[ArtifactPersonOut]
 
 
 @router.get("", response_model=list[ArtifactOut])
 def list_artifacts(conn: Connection = Depends(get_conn)):
     """Every artifact. The live site reads the same data from /data/artifacts.json instead."""
-    return [ArtifactOut(**{**a.__dict__, "claims": [c.__dict__ for c in a.claims]})
+    return [ArtifactOut(**{**a.__dict__, "claims": [c.__dict__ for c in a.claims],
+                           "people": [p.__dict__ for p in a.people]})
             for a in artifacts.list_artifacts(conn)]

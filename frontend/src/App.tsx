@@ -11,8 +11,12 @@ import Parish from './pages/Parish';
 import About from './pages/About';
 import MapPage from './pages/MapPage';
 import Search from './pages/Search';
+import PersonPage from './pages/PersonPage';
+import EventPage from './pages/EventPage';
+import BookPage from './pages/BookPage';
+import BooksPage from './pages/BooksPage';
 import {
-  EventDetail, NotFound, Pathway, Timeline,
+  NotFound, Pathway, Timeline,
 } from './pages/Stubs';
 
 // Routes match the route table in the blueprint and the numbered wireframes.
@@ -23,7 +27,10 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Home />} />
           <Route path="timeline" element={<Timeline />} />
-          <Route path="events/:slug" element={<EventDetail />} />
+          <Route path="events/:slug" element={<EventPage />} />
+          <Route path="people/:slug" element={<PersonPage />} />
+          <Route path="books" element={<BooksPage />} />
+          <Route path="books/:slug" element={<BookPage />} />
           <Route path="map" element={<MapPage />} />
           <Route path="readings" element={<Readings />} />
           <Route path="search" element={<Search />} />

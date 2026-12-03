@@ -4,6 +4,7 @@ import GlossaryText from './GlossaryText';
 import ScholarDefinition from './ScholarDefinition';
 import Skeleton from './Skeleton';
 import { BeingChecked } from './StatusTag';
+import { ROLE } from './Evidence';
 import { ARTIFACT_TYPE, AUTHENTICITY, EVIDENCE_ROLE, type Artifact } from '../lib/artifacts';
 
 // One archaeological find, opened from the map. Everything shown comes from the artifact's own
@@ -122,6 +123,20 @@ export default function ArtifactPanel({ slug, artifacts, pending, onSelect, onSe
         <section style={{ marginTop: 18 }}>
           <h3 style={subhead}>About it</h3>
           <p style={{ margin: 0 }}><GlossaryText text={a.description} /></p>
+        </section>
+      )}
+
+      {(a.people ?? []).length > 0 && (
+        <section style={{ marginTop: 18 }}>
+          <h3 style={subhead}>People in the Bible</h3>
+          <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
+            {a.people.map((p) => (
+              <li key={p.slug}>
+                <Link to={`/people/${p.slug}`}>{p.name}</Link>{' '}
+                <span className="small-note">({ROLE[p.evidence_role].toLowerCase()})</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -24,6 +24,11 @@ export const SITE_PAGES: SitePage[] = [
     keywords: ['readings', 'daily', 'today', 'gospel', 'psalm', 'first reading', 'second reading', 'lectionary', 'usccb', 'scripture'],
   },
   {
+    path: '/books', title: 'Books of the Bible',
+    description: 'All 73 books of the Catholic Bible, with their chapters, people, and events.',
+    keywords: ['books', 'bible', 'old testament', 'new testament', 'deuterocanonical', 'canon', 'read the bible', 'chapters'],
+  },
+  {
     path: '/mass', title: 'A beginner’s guide to Mass',
     description: 'What to expect at Mass, its four parts, and the prayers step by step.',
     keywords: ['mass', 'liturgy', 'introductory rites', 'liturgy of the word', 'liturgy of the eucharist', 'concluding rites', 'eucharist', 'communion', 'prayers', 'church', 'first time'],

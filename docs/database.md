@@ -52,6 +52,42 @@ These hold the site's research content. They're empty until content is entered.
 Search indexes are set up for event text (full-text) and for fuzzy matches on event titles, people,
 and place names (`pg_trgm`), for the search page.
 
+## People and events (from `people_events`)
+
+Every person and event named in the Bible comes from Theographic Bible Metadata (CC BY-SA 4.0),
+loaded by `scripts/import_theographic.py`. Evidence from outside the Bible is added by hand in
+`scripts/seed_evidence.py`.
+
+| Table or column | Holds | Why it's designed this way |
+|---|---|---|
+| `people.data_source`, `source_ref` | `theographic` with Theographic's id (`caiaphas_532`), or `curated` | The import matches by id and never touches hand-written fields |
+| `people.dictionary_text` | The person's entry in Easton's Bible Dictionary (1897, public domain) | Shown labeled as an 1897 reference, not checked fact |
+| `people.verse_count`, `person_passages` | How many verses name the person, and up to 30 passages | David is named in 896 verses; the page lists passages and counts the rest |
+| `people.description`, `notes_status` | A short hand-written description, draft until checked | "Being checked" until reviewed |
+| `people.attested_outside_scripture` | `yes`, `partial`, `no`, or `unassessed` | Every person starts `unassessed` |
+| `people.image_*` | An artwork from Wikimedia Commons, with license and credit | Never evidence; never stored without its license |
+| `person_artifacts`, `person_sources` | Finds and ancient writers that bear on a person, with a role and a note (and a locator for texts) | Same roles as claims: states, supports, contextualizes, challenges, discusses |
+| `events.data_source`, `source_ref`, `bible_order` | Imported events, and where each starts in the Bible (1001001 = Genesis 1:1) | Imported events have no dates, summary, or era: Theographic dates by a 17th-century chronology |
+| `sources.slug`, `claims.slug` | Stable keys for hand-written rows | So `seed_evidence` can be re-run |
+
+Evidence for an event is a labeled claim on it, with `claim_sources` and `claim_artifacts`, as before.
+
+People and events from the deuterocanonical books, which Theographic doesn't cover, are added by
+hand (`data_source = 'curated'`) in `scripts/seed_deuterocanon.py`. Their verses are whole chapters.
+`events.bible_order` follows the Catholic order of books for both, so Tobit's events come between
+Nehemiah's and Esther's.
+
+## Books (from `books`)
+
+| Column of `canon_books` | Holds | Why |
+|---|---|---|
+| `slug` | The book page's address (`genesis`, `1-maccabees`) | Set from the name by the migration |
+| `other_names` | Other names, including the Douay-Rheims names (1 Kings = 3 Kings, Sirach = Ecclesiasticus) | Search finds a book by any of them |
+| `description`, `notes_status` | One sentence on the book, draft until checked | From `scripts/seed_books.py` |
+
+`scripts/seed_books.py` also stores a whole-chapter passage for every chapter of the Douay-Rheims, so
+a book's page can open any chapter.
+
 ## Artifacts (from `artifacts`)
 
 An artifact shows that the world of the Bible was real: its people, places, and customs. No object
@@ -80,7 +116,7 @@ proves a matter of faith, and the tables are built so the site can't present one
 
 Rules the database enforces:
 
-- Only an `accepted` artifact with context `biblical` can `state` or `support` a claim. A trigger
+- Only an `accepted` artifact with context `biblical` can `state` or `support` a claim or a person. A trigger
   blocks such a link to any other artifact, and also blocks changing a linked artifact’s
   authenticity or context until its links are changed. A `spread` find can still give background
   (`contextualizes`).

@@ -35,8 +35,9 @@ For first-time setup, see the [main README](../README.md).
        ▲
        │  writes once a day / once a week
  GitHub Actions ──── "Daily jobs": Mass readings from USCCB, API.Bible text
-                     "Weekly data": artifacts from Wikidata, then exports the map's
-                     places and artifacts to frontend/public/data/ and commits them,
+                     "Weekly data": artifacts from Wikidata, people and events from
+                     Theographic, then exports places, artifacts, people, and events
+                     to frontend/public/data/ and commits them,
                      which makes Cloudflare rebuild the site
 ```
 
@@ -44,7 +45,7 @@ The site never talks to the database directly; it only calls the API. The API ne
 API.Bible, USCCB, or Wikidata while a visitor waits. Background jobs fetch that data ahead of time
 and store it in Neon, so a page view costs no outside API calls.
 
-Data that only changes when an import runs (the map's places and artifacts) goes one step further:
+Data that only changes when an import runs (places, artifacts, people, and events) goes one step further:
 it is exported to static files that Cloudflare serves. A visit to the map then touches neither Render
 nor Neon. Render's free plan sleeps and runs one small server, so this keeps the map fast however
 many people visit at once, and keeps Neon's free compute hours for the pages that need them.
@@ -101,8 +102,9 @@ many people visit at once, and keeps Neon's free compute hours for the pages tha
 | **USCCB** (bible.usccb.org) | Daily Mass reading references | Public website | Read by the daily job. Only references are stored; the text is copyrighted, so the site links to USCCB |
 | **OpenStreetMap + Overpass API + Nominatim + Photon** | Map tiles, the church search on Support a parish, finding a typed address (Nominatim), and address suggestions while typing (Photon, run by Komoot) | Free, no account | Must show "© OpenStreetMap contributors" (Leaflet does) and follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Overpass fair use is about 10,000 searches a day. Nominatim's [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows one search per second and no search while typing, which is why suggestions come from [Photon](https://photon.komoot.io) instead. Photon is free under fair use with no guarantee it stays up, so the Search button still works without it |
 | **OpenBible.info Bible Geocoding Data** | Every place on the map, with confidence and verses | Free, CC BY 4.0 | Imported with `scripts/import_openbible_places.py`. Each imported place links to its OpenBible.info page as the credit |
+| **Theographic Bible Metadata** | Every person (about 3,000) and event (about 500) named in the Bible, with verses and Easton's Bible Dictionary (1897) | Free, CC BY-SA 4.0 (share-alike) | Downloaded weekly from GitHub by `scripts/import_theographic.py`. Every person and event page credits it, and the people and events files built from it are shared under the same license. Its dates are left out |
 | **Wikidata** (Query Service) | Artifacts found at the map's places in and near the Holy Land, and the photo, museum, and find spot of curated artifacts | Free, no key, CC0 | Read weekly by `scripts/import_wikidata_artifacts.py` with a descriptive User-Agent and a pause between queries, as the Query Service asks. Each artifact links to its Wikidata page |
-| **Wikimedia Commons** | Artifact photos, with each photo's license and author | Free; each photo has its own license (often CC BY or CC BY-SA) | The import stores the license, credit, and Commons page with every photo. The site must show all three wherever it shows the photo. Photos are linked, not copied, so they use no storage |
+| **Wikimedia Commons** | Artifact photos and artworks of people, with each photo's license and author | Free; each photo has its own license (often CC BY or CC BY-SA) | The import stores the license, credit, and Commons page with every photo. The site must show all three wherever it shows the photo. Photos are linked, not copied, so they use no storage |
 | **Formspree** | The Contact form | Free | Form ID in `VITE_FORMSPREE_ID` |
 | **Google Fonts** | Alegreya and Alegreya Sans | Free | Linked in `frontend/index.html` |
 | **scrollmapper/bible_databases** (GitHub) | Source file for the Douay-Rheims text | Public domain | Downloaded once by the import script |
@@ -139,7 +141,7 @@ new build to take effect.
 | `.github/workflows/daily-readings.yml` | The "Daily jobs" workflow | See [backend.md](backend.md#daily-jobs) |
 | `.github/workflows/weekly-data.yml` | The "Weekly data" workflow: Wikidata artifacts import, then the static export of the map's data | See [backend.md](backend.md#weekly-data) |
 | `.github/workflows/migrate.yml` | The "Migrate database" workflow, run by hand: applies new migrations to Neon and loads the curated artifacts | For when your own network blocks Neon's database port. See [backend.md](backend.md#weekly-data) |
-| `.github/workflows/ci.yml` | The "Checks" workflow: backend tests and the website build on every push and pull request | Catches a broken change before Cloudflare and Render deploy it. Uses a throwaway database, never Neon |
+| `.github/workflows/ci.yml` | The "Checks" workflow: backend tests, website tests (including search stress tests), and the website build on every push and pull request | Catches a broken change before Cloudflare and Render deploy it. Uses a throwaway database, never Neon |
 | `.vscode/tasks.json` | One-click tasks: start the database, set up, migrate, run the API and the site | Same commands for everyone, from the Command Palette |
 | `.vscode/launch.json` | Debugger setups, including "Full stack: API + site" | Breakpoints in Python and the browser at once |
 | `.vscode/settings.json` | Python interpreter, test discovery, formatters, SQLTools connection | The editor works as soon as the folder opens |

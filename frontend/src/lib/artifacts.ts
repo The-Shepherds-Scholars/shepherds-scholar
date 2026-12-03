@@ -48,6 +48,7 @@ export interface Artifact {
   wikidata_id: string | null;
   context: ArtifactContext; // 'spread' finds show only on the today side, and never as evidence
   claims: ArtifactClaim[];
+  people: Array<{ slug: string; name: string; evidence_role: EvidenceRole }>; // people in the Bible it bears on
 }
 
 // Labels are keyed by the database's allowed values (the CHECK constraints in the artifacts

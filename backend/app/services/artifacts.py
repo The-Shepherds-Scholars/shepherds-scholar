@@ -21,6 +21,13 @@ class ArtifactClaim:
 
 
 @dataclass
+class ArtifactPerson:
+    slug: str
+    name: str
+    evidence_role: str
+
+
+@dataclass
 class Artifact:
     slug: str
     name: str
@@ -49,6 +56,7 @@ class Artifact:
     wikidata_id: str | None
     context: str  # 'biblical', or 'spread': the faith's later spread, shown only on the map's today side
     claims: list[ArtifactClaim] = field(default_factory=list)
+    people: list[ArtifactPerson] = field(default_factory=list)  # people in the Bible it bears on
 
 
 LIST_SQL = """
@@ -70,8 +78,17 @@ WHERE e.status = 'published'
 ORDER BY e.earliest_year NULLS LAST, e.title, c.sort_order
 """
 
+PEOPLE_SQL = """
+SELECT x.artifact_id, p.slug, p.name, x.evidence_role
+FROM person_artifacts x JOIN people p ON p.id = x.person_id
+ORDER BY p.verse_count DESC, p.name
+"""
+
 
 def list_artifacts(conn: Connection) -> list[Artifact]:
+    people: dict = {}
+    for r in conn.execute(text(PEOPLE_SQL)):
+        people.setdefault(r.artifact_id, []).append(ArtifactPerson(r.slug, r.name, r.evidence_role))
     claims: dict = {}
     for r in conn.execute(text(CLAIMS_SQL)):
         claims.setdefault(r.artifact_id, []).append(
@@ -86,6 +103,7 @@ def list_artifacts(conn: Connection) -> list[Artifact]:
             museum=r.museum, museum_url=r.museum_url, image_url=r.image_url, image_license=r.image_license,
             image_credit=r.image_credit, image_source_url=r.image_source_url, data_source=r.data_source,
             source_url=r.source_url, wikidata_id=r.wikidata_id, context=r.context, claims=claims.get(r.id, []),
+            people=people.get(r.id, []),
         )
         for r in conn.execute(text(LIST_SQL))
     ]

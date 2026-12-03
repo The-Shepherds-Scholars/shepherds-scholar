@@ -457,6 +457,51 @@ export const GLOSSARY = {
     icon: Church,
   },
 
+  // ---- People in the Bible: evidence from outside it (people.attested_outside_scripture) --------
+  attestedYes: {
+    term: "Named outside the Bible",
+    definition: "An ancient writer, inscription, or object from outside the Bible names this person.",
+    moreInfo: "That shows the person was real. It doesn't confirm everything the Bible says about them, and it isn't needed for faith: most people in the Bible lived ordinary lives that left no other record.",
+    icon: BookOpen,
+  },
+  attestedPartial: {
+    term: "Partly attested",
+    definition: "Evidence outside the Bible points to this person indirectly, such as a royal family named after them, but doesn't name them in their own lifetime.",
+    moreInfo: "For example, an inscription about the \"House of David\" shows a dynasty known by David's name about 150 years after him.",
+    icon: BookOpen,
+  },
+  attestedNo: {
+    term: "Not found outside the Bible",
+    definition: "No ancient source outside the Bible is known to name this person.",
+    moreInfo: "That's true of almost everyone from that time. Silence isn't evidence against someone; few ordinary people left any written trace.",
+    icon: BookOpen,
+  },
+  attestedUnassessed: {
+    term: "Not yet checked",
+    definition: "This site hasn't looked yet for evidence of this person outside the Bible.",
+    moreInfo: "Evidence is added by hand, one person at a time, starting with the people ancient writers and inscriptions name most clearly.",
+    icon: BookOpen,
+  },
+  eastons: {
+    term: "Easton's Bible Dictionary",
+    definition: "A Bible dictionary by the Scottish minister Matthew George Easton, published in 1897 and now in the public domain.",
+    moreInfo: "Its entries are shown as written in 1897. Some of its dates and opinions are out of date, so read them as an old reference, not as checked fact.",
+    icon: BookOpen,
+    url: "https://en.wikipedia.org/wiki/Easton%27s_Bible_Dictionary",
+  },
+  artwork: {
+    term: "Artwork",
+    definition: "A painting, icon, coin, or statue showing this person, usually made long after they lived.",
+    moreInfo: "No one knows what most people in the Bible looked like. The picture shows how later artists imagined them; it isn't evidence and may not be a true likeness.",
+    icon: Church,
+  },
+  ancientText: {
+    term: "Ancient writer",
+    definition: "A historian or author from the ancient world, such as Josephus or Tacitus, whose writing survives.",
+    moreInfo: "Their books were copied by hand for centuries, so scholars compare manuscripts to tell what the author wrote from what copyists later added.",
+    icon: BookOpen,
+  },
+
   // ---- The six claim labels (claims.claim_type) ----------------------------------------------
   claimScripture: {
     term: "Scripture",

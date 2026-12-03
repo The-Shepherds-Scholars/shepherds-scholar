@@ -28,6 +28,8 @@ const ROUTE_THEMES: Array<[string, Theme]> = [
   ['/map', UNSTYLED], // to be styled later
   ['/timeline', UNSTYLED], // palettes for these are "to choose" in the blueprint
   ['/events', UNSTYLED],
+  ['/people', UNSTYLED],
+  ['/books', UNSTYLED],
   ['/readings', UNSTYLED],
   ['/search', UNSTYLED],
   ['/pathways', UNSTYLED],
