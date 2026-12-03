@@ -23,7 +23,7 @@ const LINKS: Array<[string, string]> = [
 ];
 
 // Pages that are placeholders for now; the menu marks them "Coming soon".
-const COMING_SOON = new Set(['/timeline', '/search']);
+const COMING_SOON = new Set(['/timeline']);
 
 const FILL_MS = 4000;
 

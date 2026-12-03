@@ -18,14 +18,6 @@ export const EventDetail = () => (
     coming="Each event will list its statements with their labels and sources."
   />
 );
-export const Search = () => (
-  <PageStub
-    title="Search"
-    wireframe={6}
-    intro="Find events, people, and places in one box."
-    coming="Search across events and people is on the way. Places can already be searched on the map."
-  />
-);
 export const Pathway = () => (
   <PageStub
     title="Guided pathway"

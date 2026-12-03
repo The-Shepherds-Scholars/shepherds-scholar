@@ -10,8 +10,9 @@ import Readings from './pages/Readings';
 import Parish from './pages/Parish';
 import About from './pages/About';
 import MapPage from './pages/MapPage';
+import Search from './pages/Search';
 import {
-  EventDetail, NotFound, Pathway, Search, Timeline,
+  EventDetail, NotFound, Pathway, Timeline,
 } from './pages/Stubs';
 
 // Routes match the route table in the blueprint and the numbered wireframes.

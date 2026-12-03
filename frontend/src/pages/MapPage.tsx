@@ -31,11 +31,12 @@ export default function MapPage() {
   // Finds imported automatically and not yet checked by a person stay off the map unless asked for.
   const [showUnreviewed, setShowUnreviewed] = useState(false);
   const unreviewedCount = useMemo(() => finds.filter((a) => a.authenticity === 'unreviewed').length, [finds]);
-  const visible = useMemo(
-    () => (showUnreviewed ? finds : finds.filter((a) => a.authenticity !== 'unreviewed')),
-    [finds, showUnreviewed],
-  );
   const selectedFind = params.get('artifact');
+  // A find opened by link (from Search, say) is always shown, even if it hasn't been reviewed.
+  const visible = useMemo(
+    () => (showUnreviewed ? finds : finds.filter((a) => a.authenticity !== 'unreviewed' || a.slug === selectedFind)),
+    [finds, showUnreviewed, selectedFind],
+  );
   const selected = selectedFind ? null : (params.get('place') ?? featured[0]?.slug ?? null);
   const place = usePlace(selected);
   const candidates = place.data?.slug === selected ? place.data.candidates : NO_CANDIDATES;
