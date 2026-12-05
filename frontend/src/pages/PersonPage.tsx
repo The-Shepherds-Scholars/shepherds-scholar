@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ScholarDefinition from '../components/ScholarDefinition';
+import BackLink from '../components/BackLink';
 import Skeleton from '../components/Skeleton';
 import { BeingChecked } from '../components/StatusTag';
 import { ArtifactEvidence, Artwork, PassageLinks, SourceEvidence, subhead } from '../components/Evidence';
@@ -26,6 +27,7 @@ export default function PersonPage() {
   if (isError || !p) {
     return (
       <main>
+        <BackLink fallback="/search" fallbackLabel="Search" />
         <h1>Person not found</h1>
         <p className="lead">This person isn’t on the site. Try <Link to="/search">searching</Link> by another name.</p>
       </main>
@@ -38,6 +40,7 @@ export default function PersonPage() {
 
   return (
     <main>
+      <BackLink fallback="/search" fallbackLabel="Search" />
       <p className="small-note" style={{ margin: 0 }}>Person in the Bible</p>
       <h1 style={{ margin: '2px 0 0' }}>{p.name}</h1>
       {p.alternate_names.length > 0 && (

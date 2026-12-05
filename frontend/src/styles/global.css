@@ -128,3 +128,10 @@ main.bands { max-width: none; padding: 0; }
   margin-top: 20px; padding: 16px; border: 2px solid #2E4A6B; border-radius: 14px;
   background: #fff; box-shadow: 0 2px 10px rgba(46, 74, 107, 0.08);
 }
+
+/* "← Back" on person, event, and book pages (components/BackLink.tsx). */
+.back-link {
+  display: inline-block; margin: 0 0 14px; padding: 6px 0; border: 0; background: none;
+  color: var(--accent); font: inherit; font-size: 15px; text-decoration: none; cursor: pointer;
+}
+.back-link:hover { text-decoration: underline; }

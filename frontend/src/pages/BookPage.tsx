@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ScholarDefinition from '../components/ScholarDefinition';
+import BackLink from '../components/BackLink';
 import Skeleton from '../components/Skeleton';
 import { BeingChecked } from '../components/StatusTag';
 import { subhead } from '../components/Evidence';
@@ -26,6 +27,7 @@ export default function BookPage() {
   if (isError || !b) {
     return (
       <main>
+        <BackLink />
         <h1>Book not found</h1>
         <p className="lead">See <Link to="/books">all the books of the Bible</Link>.</p>
       </main>
@@ -35,6 +37,7 @@ export default function BookPage() {
 
   return (
     <main>
+      <BackLink />
       <p className="small-note" style={{ margin: 0 }}>
         <Link to="/books">Books of the Bible</Link> · {b.testament === 'OT' ? 'Old Testament' : 'New Testament'}
       </p>

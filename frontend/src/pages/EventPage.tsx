@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ClaimLabel } from '../components/ClaimLabel';
+import BackLink from '../components/BackLink';
 import Skeleton from '../components/Skeleton';
 import { BeingChecked } from '../components/StatusTag';
 import { ArtifactEvidence, PassageLinks, SourceEvidence, subhead } from '../components/Evidence';
@@ -24,6 +25,7 @@ export default function EventPage() {
   if (isError || !e) {
     return (
       <main>
+        <BackLink fallback="/search" fallbackLabel="Search" />
         <h1>Event not found</h1>
         <p className="lead">This event isn’t on the site. Try <Link to="/search">searching</Link> for it.</p>
       </main>
@@ -32,6 +34,7 @@ export default function EventPage() {
 
   return (
     <main>
+      <BackLink fallback="/search" fallbackLabel="Search" />
       <p className="small-note" style={{ margin: 0 }}>Event in the Bible</p>
       <h1 style={{ margin: '2px 0 0' }}>{e.title}</h1>
       {e.date_label ? (
