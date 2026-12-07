@@ -12,15 +12,22 @@ matched by Theographic's id (source_ref), and their verses, people, and places a
 
 What is kept, and what is left out on purpose:
   * People: name, other names, how many verses name them, the verses (up to MAX_PASSAGES ranges),
-    and their entry in Easton's Bible Dictionary (1897, public domain), which the site labels as an
-    1897 dictionary rather than checked fact.
+    and a short line saying who they are, built from Theographic's parents and spouses ("Son of
+    Jesse"), for telling apart people who share a name.
+  * Not Easton's Bible Dictionary (1897), which Theographic includes. It was written by a
+    Presbyterian minister, and some entries go against Catholic teaching. People link to the
+    Catholic Encyclopedia (1913) instead, where a match was checked by hand.
+  * Catholic corrections from scripts/catholic_reference.py, applied on every import: a few names
+    (Theographic's "James (Brother of Jesus)"), parent links the Church doesn't accept, the
+    Catholic Encyclopedia links, and chapters of the deuterocanonical books that name people.
   * Events: title, verses, the people in them, and the map places they happened at (matched by
     OpenBible.info id, which both datasets use).
   * No dates. Theographic dates by a 17th-century chronology (Creation in 4003 BC). Events are
     ordered by where they start in the Bible instead (bible_order), in the order of the 73-book
     Catholic Bible, so events from scripts.seed_deuterocanon fall in between.
-  * Theographic covers the 66 books of the Protestant Bible, so the deuterocanonical books (Tobit,
-    Judith, Maccabees, Wisdom, Sirach, Baruch) have no people or events from it yet.
+  * Theographic covers the 66 books of the Protestant Bible. Chapters of the deuterocanonical books
+    are added to its people from scripts/catholic_reference.py, and the people and events found only
+    in those books come from scripts/seed_deuterocanon.py.
 
 Hand-written fields are never overwritten: description, wikidata_id, attested_outside_scripture,
 notes_status, and the artwork. Those belong to scripts/seed_evidence.py and the people images import.
@@ -34,6 +41,8 @@ from pathlib import Path
 
 import httpx
 from sqlalchemy import Connection, text
+
+from scripts import catholic_reference as catholic
 
 BASE_URL = "https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/master/json"
 FILES = ("people", "events", "verses", "places")
@@ -55,7 +64,6 @@ OSIS_TO_CODE = {
     "2John": "2JN", "3John": "3JN", "Jude": "JUD", "Rev": "REV",
 }
 OSIS_REF = re.compile(r"([1-3]?[A-Za-z]+)\.(\d+)\.(\d+)$")
-MD_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 OPENBIBLE_ID = re.compile(r"/geo/ancient/([a-z0-9]+)")
 
 Verse = tuple[str, int, int]  # (book code, chapter, verse)
@@ -65,13 +73,13 @@ Verse = tuple[str, int, int]  # (book code, chapter, verse)
 class Passage:
     book: str
     c1: int
-    v1: int
+    v1: int | None  # None: the whole chapter
     c2: int | None = None  # None with v2 None: a single verse
     v2: int | None = None
 
     @property
     def key(self) -> tuple:
-        return (self.book, self.c1, self.v1, self.c2 or 0, self.v2 or 0)
+        return (self.book, self.c1, self.v1 or 0, self.c2 or 0, self.v2 or 0)
 
 
 @dataclass
@@ -80,7 +88,8 @@ class Person:
     slug: str
     name: str
     alternate_names: list[str]
-    dictionary_text: str | None
+    known_for: str | None
+    catholic_encyclopedia_id: str | None
     verse_count: int
     passages: list[Passage] = field(default_factory=list)
 
@@ -111,11 +120,18 @@ def _list(value) -> list:
     return [x.strip() for x in str(value).split(",") if x.strip()]
 
 
-def plain_text(paragraphs) -> str | None:
-    """Easton's text without Markdown links: '[2 Kings 18:1](/2kgs#...)' becomes '2 Kings 18:1'."""
-    parts = [MD_LINK.sub(r"\1", p).strip() for p in _list(paragraphs) if isinstance(p, str)]
-    joined = "\n\n".join(p for p in parts if p)
-    return joined or None
+def known_for(f: dict, names: dict[str, str], skip: set[str]) -> str | None:
+    """'Son of Jesse', 'Daughter of Saul', 'Wife of Uriah', from Theographic's family links. `names`
+    maps Theographic record ids to plain names; `skip` holds record ids whose link isn't used."""
+    gender = (f.get("gender") or "").lower()
+    for field, word in (("father", None), ("mother", None), ("partners", "spouse")):
+        found = [names[r] for r in _list(f.get(field)) if r in names and r not in skip]
+        if not found:
+            continue
+        if word == "spouse":
+            return f"{'Wife' if gender == 'female' else 'Husband' if gender == 'male' else 'Spouse'} of {found[0]}"
+        return f"{'Son' if gender == 'male' else 'Daughter' if gender == 'female' else 'Child'} of {found[0]}"
+    return None
 
 
 def verse_index(verses: list[dict]) -> tuple[dict[str, Verse], dict[Verse, int]]:
@@ -171,21 +187,27 @@ def other_names(name: str, names: list[str], limit: int = 10) -> list[str]:
 def parse_people(people: list[dict], verse_ids: dict[str, Verse], order: dict[Verse, int]) -> tuple[list[Person], dict[str, str]]:
     """People, and a map from Theographic record id to person ref (for events)."""
     rows = [r for r in people if (r.get("fields") or {}).get("personLookup")]
-    slugs = _unique_slugs([(r["fields"]["personLookup"],
-                            slugify(r["fields"].get("displayTitle") or r["fields"].get("name") or ""))
-                           for r in rows])
+    title = {r["fields"]["personLookup"]: catholic.NAMES.get(r["fields"]["personLookup"])
+             or r["fields"].get("displayTitle") or r["fields"].get("name") or r["fields"]["personLookup"]
+             for r in rows}
+    slugs = _unique_slugs([(r["fields"]["personLookup"], slugify(title[r["fields"]["personLookup"]])) for r in rows])
+    plain_names = {r["id"]: r["fields"].get("name") or title[r["fields"]["personLookup"]] for r in rows}
+    ref_to_record = {r["fields"]["personLookup"]: r["id"] for r in rows}
     out, record_to_ref = [], {}
     for r in rows:
         f = r["fields"]
         ref = f["personLookup"]
-        name = (f.get("displayTitle") or f.get("name") or ref)[:200]
+        name = title[ref][:200]
         alt = other_names(name, _list(f.get("alsoCalled")) + _list(f.get("surname")))
         verses = [verse_ids[v] for v in _list(f.get("verses")) if v in verse_ids]
+        skip = {ref_to_record[x] for x in catholic.NOT_PARENTS.get(ref, ()) if x in ref_to_record}
         out.append(Person(
             ref=ref[:80], slug=slugs[ref], name=name, alternate_names=alt,
-            dictionary_text=plain_text(f.get("dictText")),
+            known_for=known_for(f, plain_names, skip),
+            catholic_encyclopedia_id=catholic.CATHOLIC_ENCYCLOPEDIA.get(ref),
             verse_count=int(f.get("verseCount") or len(verses) or 0),
-            passages=ranges(verses, order)[:MAX_PASSAGES],
+            passages=ranges(verses, order)[:MAX_PASSAGES]
+            + [Passage(book, chapter, None) for book, chapter in catholic.DEUTEROCANON_CHAPTERS.get(ref, [])],
         ))
         record_to_ref[r["id"]] = ref
     return out, record_to_ref
@@ -261,6 +283,8 @@ def _label(books: dict[str, str], p: Passage) -> str:
     name = books[p.book]
     if name == "Psalms" and (p.c2 is None or p.c2 == p.c1):
         name = "Psalm"
+    if p.v1 is None:
+        return f"{name} {p.c1}"
     if p.c2 is None:
         return f"{name} {p.c1}:{p.v1}"
     if p.c2 == p.c1:
@@ -294,25 +318,29 @@ def save_passages(conn: Connection, passages: list[Passage]) -> dict[tuple, obje
 
 def save(conn: Connection, people: list[Person], events: list[Event]) -> dict[str, int]:
     passage_ids = save_passages(conn, [p for x in [*people, *events] for p in x.passages])
+    sort_orders = dict(conn.execute(text("SELECT code, sort_order FROM canon_books")).all())
 
     # ---- people
     if people:
         conn.execute(text("""
-            INSERT INTO people (slug, name, alternate_names, dictionary_text, verse_count, data_source, source_ref)
-            VALUES (:slug, :name, :alternate_names, :dictionary_text, :verse_count, 'theographic', :ref)
+            INSERT INTO people (slug, name, alternate_names, known_for, catholic_encyclopedia_id, verse_count,
+                                data_source, source_ref)
+            VALUES (:slug, :name, :alternate_names, :known_for, :catholic_encyclopedia_id, :verse_count,
+                    'theographic', :ref)
             ON CONFLICT (data_source, source_ref) WHERE source_ref IS NOT NULL DO UPDATE SET
                 slug = EXCLUDED.slug, name = EXCLUDED.name, alternate_names = EXCLUDED.alternate_names,
-                dictionary_text = EXCLUDED.dictionary_text, verse_count = EXCLUDED.verse_count
+                known_for = EXCLUDED.known_for, catholic_encyclopedia_id = EXCLUDED.catholic_encyclopedia_id,
+                verse_count = EXCLUDED.verse_count
         """), [{k: v for k, v in p.__dict__.items() if k != "passages"} for p in people])
     person_ids = dict(conn.execute(text("SELECT source_ref, id FROM people WHERE data_source = 'theographic'")).all())
     conn.execute(text("DELETE FROM person_passages WHERE person_id IN (SELECT id FROM people WHERE data_source = 'theographic')"))
+    in_catholic_order = lambda x: (sort_orders.get(x.book, 999), x.c1, x.v1 or 0)
     rows = [{"person": person_ids[p.ref], "passage": passage_ids[x.key], "sort": i}
-            for p in people for i, x in enumerate(p.passages) if x.key in passage_ids]
+            for p in people for i, x in enumerate(sorted(p.passages, key=in_catholic_order)) if x.key in passage_ids]
     if rows:
         conn.execute(text("INSERT INTO person_passages (person_id, passage_id, sort_order) VALUES (:person, :passage, :sort)"), rows)
 
     # ---- events (published: they report what the Bible narrates, with its verses)
-    sort_orders = dict(conn.execute(text("SELECT code, sort_order FROM canon_books")).all())
     if events:
         conn.execute(text("""
             INSERT INTO events (slug, title, summary, era_id, status, data_source, source_ref, bible_order)

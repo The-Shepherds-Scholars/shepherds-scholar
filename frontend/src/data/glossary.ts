@@ -482,12 +482,12 @@ export const GLOSSARY = {
     moreInfo: "Evidence is added by hand, one person at a time, starting with the people ancient writers and inscriptions name most clearly.",
     icon: BookOpen,
   },
-  eastons: {
-    term: "Easton's Bible Dictionary",
-    definition: "A Bible dictionary by the Scottish minister Matthew George Easton, published in 1897 and now in the public domain.",
-    moreInfo: "Its entries are shown as written in 1897. Some of its dates and opinions are out of date, so read them as an old reference, not as checked fact.",
+  catholicEncyclopedia: {
+    term: "Catholic Encyclopedia",
+    definition: "An English encyclopedia of Catholic teaching, history, and Scripture, published from 1907 to 1913 with the Church's approval (an imprimatur), and now in the public domain.",
+    moreInfo: "New Advent hosts it online. Its teaching is the Church's, but some of its history and archaeology is out of date, since more has been found in the century since.",
     icon: BookOpen,
-    url: "https://en.wikipedia.org/wiki/Easton%27s_Bible_Dictionary",
+    url: "https://www.newadvent.org/cathen/",
   },
   artwork: {
     term: "Artwork",

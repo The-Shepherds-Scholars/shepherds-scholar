@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ScholarDefinition from '../components/ScholarDefinition';
 import BackLink from '../components/BackLink';
@@ -102,14 +101,16 @@ export default function PersonPage() {
           {artwork && (
             <Artwork name={p.name} url={p.image_url!} license={p.image_license!} credit={p.image_credit} sourceUrl={p.image_source_url!} />
           )}
-          {p.dictionary_text && (
+          {p.catholic_encyclopedia_url && (
             <section className="card" style={{ padding: '18px 20px' }}>
               <h2 style={subhead}>
-                From <ScholarDefinition term="eastons">Easton’s Bible Dictionary</ScholarDefinition> (1897)
+                In the <ScholarDefinition term="catholicEncyclopedia">Catholic Encyclopedia</ScholarDefinition>
               </h2>
-              <DictionaryText text={p.dictionary_text} />
+              <p style={{ margin: 0, fontSize: 16 }}>
+                <a href={p.catholic_encyclopedia_url} target="_blank" rel="noreferrer">Read its article on {p.name}</a>, at New Advent.
+              </p>
               <p className="small-note" style={{ margin: '12px 0 0' }}>
-                Written in 1897 and shown as it was written. Its dates and views haven’t been checked.
+                Written in 1913 with the Church’s approval. Some of its history and archaeology is out of date.
               </p>
             </section>
           )}
@@ -119,7 +120,7 @@ export default function PersonPage() {
       <p className="small-note" style={{ marginTop: 32, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
         {p.data_source === 'theographic' && (
           <>
-            People, verses, and dictionary text from{' '}
+            People and verses from{' '}
             <a href={p.source_url ?? 'https://theographic.netlify.app'} target="_blank" rel="noreferrer">Theographic Bible Metadata</a>{' '}
             by Robert Rouse,{' '}
             <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.{' '}
@@ -137,23 +138,6 @@ export default function PersonPage() {
 }
 
 /** The dictionary entry: the first paragraph, and the rest on request, so a long entry doesn't crowd the page. */
-function DictionaryText({ text }: { text: string }) {
-  const [all, setAll] = useState(false);
-  const paragraphs = text.split('\n\n');
-  const shown = all ? paragraphs : paragraphs.slice(0, 1);
-  return (
-    <>
-      {shown.map((para, i) => <p key={i} style={{ margin: i ? '10px 0 0' : 0, fontSize: 16 }}>{para}</p>)}
-      {paragraphs.length > 1 && (
-        <button type="button" aria-expanded={all} onClick={() => setAll(!all)}
-                style={{ font: 'inherit', fontSize: 15, marginTop: 8, padding: 0, background: 'none', border: 0, cursor: 'pointer', color: 'var(--accent)', textDecoration: 'underline' }}>
-          {all ? 'Show less' : 'Read the whole entry'}
-        </button>
-      )}
-    </>
-  );
-}
-
 /** "Named in 54 verses", or for hand-added people, whose verses are listed by chapter, "In 3 chapters". */
 function namedIn(verses: number, passages: number) {
   if (verses > 0) return verses === 1 ? 'Named in 1 verse' : `Named in ${verses} verses`;

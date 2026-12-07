@@ -61,7 +61,8 @@ loaded by `scripts/import_theographic.py`. Evidence from outside the Bible is ad
 | Table or column | Holds | Why it's designed this way |
 |---|---|---|
 | `people.data_source`, `source_ref` | `theographic` with Theographic's id (`caiaphas_532`), or `curated` | The import matches by id and never touches hand-written fields |
-| `people.dictionary_text` | The person's entry in Easton's Bible Dictionary (1897, public domain) | Shown labeled as an 1897 reference, not checked fact |
+| `people.known_for` | A short line from Theographic's family links ("Son of Ahaz", "Wife of Uriah") | Tells apart people who share a name. A hand-written description is used first. Replaced Easton's Bible Dictionary (dropped December 2026: Protestant, and against Catholic teaching in places) |
+| `people.catholic_encyclopedia_id` | The person's article in the Catholic Encyclopedia (1913), as Wikidata's P3241 gives it (`04642b` is David) | The page links to it at New Advent. Set only for matches checked by hand |
 | `people.verse_count`, `person_passages` | How many verses name the person, and up to 30 passages | David is named in 896 verses; the page lists passages and counts the rest |
 | `people.description`, `notes_status` | A short hand-written description, draft until checked | "Being checked" until reviewed |
 | `people.attested_outside_scripture` | `yes`, `partial`, `no`, or `unassessed` | Every person starts `unassessed` |

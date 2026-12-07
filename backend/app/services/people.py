@@ -12,6 +12,7 @@ from sqlalchemy import Connection, text
 
 KNOWN_FOR_CHARS = 100
 THEOGRAPHIC_PERSON_URL = "https://theographic.netlify.app/person/{ref}"
+NEW_ADVENT_URL = "https://www.newadvent.org/cathen/{id}.htm"  # the Catholic Encyclopedia (1913) online
 
 
 class PersonNotFound(Exception):
@@ -73,7 +74,7 @@ class Ref:
 class PersonDetail(PersonSummary):
     description: str | None = None
     notes_status: str = "draft"
-    dictionary_text: str | None = None
+    catholic_encyclopedia_url: str | None = None  # the person's article (1913), at New Advent
     wikidata_id: str | None = None
     image_url: str | None = None
     image_license: str | None = None
@@ -86,9 +87,10 @@ class PersonDetail(PersonSummary):
     sources: list[EvidenceSource] = field(default_factory=list)
 
 
-def known_for(description: str | None, dictionary_text: str | None) -> str | None:
-    """The first sentence of the description, or of the dictionary entry, cut to a short line."""
-    s = (description or dictionary_text or "").strip().split("\n", 1)[0]
+def known_for(description: str | None, imported: str | None) -> str | None:
+    """The first sentence of the hand-written description, or else the line the import built from
+    family links ("Son of Ahaz"), cut to a short line."""
+    s = (description or imported or "").strip().split("\n", 1)[0]
     if not s:
         return None
     end = s.find(". ")
@@ -115,7 +117,7 @@ LEFT JOIN LATERAL (
 def _summary(r) -> dict:
     return dict(
         slug=r.slug, name=r.name, alternate_names=list(r.alternate_names or []),
-        known_for=known_for(r.description, r.dictionary_text), verse_count=r.verse_count,
+        known_for=known_for(r.description, r.known_for), verse_count=r.verse_count,
         first_reference=r.first_reference, attested_outside_scripture=r.attested_outside_scripture,
         evidence_count=r.evidence_count, data_source=r.data_source,
     )
@@ -133,7 +135,8 @@ def get_person(conn: Connection, slug: str) -> PersonDetail:
         raise PersonNotFound(slug)
     p = PersonDetail(
         **_summary(r), description=r.description, notes_status=r.notes_status,
-        dictionary_text=r.dictionary_text, wikidata_id=r.wikidata_id, image_url=r.image_url,
+        catholic_encyclopedia_url=NEW_ADVENT_URL.format(id=r.catholic_encyclopedia_id) if r.catholic_encyclopedia_id else None,
+        wikidata_id=r.wikidata_id, image_url=r.image_url,
         image_license=r.image_license, image_credit=r.image_credit, image_source_url=r.image_source_url,
         source_url=THEOGRAPHIC_PERSON_URL.format(ref=r.source_ref) if r.data_source == "theographic" else None,
     )

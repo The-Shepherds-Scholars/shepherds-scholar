@@ -53,7 +53,7 @@ export interface EvidenceSource {
 export interface PersonDetail extends PersonSummary {
   description: string | null; // hand-written; draft until checked
   notes_status: 'draft' | 'checked';
-  dictionary_text: string | null; // Easton's Bible Dictionary, 1897
+  catholic_encyclopedia_url: string | null; // the person's article in the Catholic Encyclopedia (1913), at New Advent
   wikidata_id: string | null;
   image_url: string | null; // an artwork, never evidence; always with license and source
   image_license: string | null;

@@ -4,6 +4,7 @@ The first tests need no database. The rest use the test database, like the other
 """
 
 import json
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -64,7 +65,10 @@ def test_parse_groups_verses_names_people_and_links_events():
     pilate = by["pilate_2365"]
     assert pilate.slug == "pontius-pilate" and pilate.name == "Pontius Pilate" and pilate.alternate_names == ["Pilate"]
     assert pilate.passages == [theo.Passage("MAT", 27, 1, 27, 3)]  # back-to-back verses become one range
-    assert pilate.dictionary_text == "Governor of Judea.\n\nSecond paragraph."  # links removed
+    assert pilate.known_for is None  # no family links in this data; Easton's text isn't used
+    assert pilate.catholic_encyclopedia_id == "12083c"
+    # Hezekiah gets Sirach 48 (which names him) from the Catholic additions, after his own verses.
+    assert by["hezekiah_1512"].passages == [theo.Passage("2KI", 18, 1), theo.Passage("SIR", 48, None)]
     # People who share a name get their Theographic number in the slug.
     assert {by["hezekiah_1512"].slug, by["hezekiah_1514"].slug} == {"hezekiah-1512", "hezekiah-1514"}
     assert by["caiaphas_532"].slug == "caiaphas"
@@ -78,6 +82,34 @@ def test_parse_groups_verses_names_people_and_links_events():
     assert theo.bible_order({"MAT": 47}, crucifixion.first_verse) == 47_027_001
     assert crucifixion.people == ["jesus_905", "pilate_2365"]  # unknown participants dropped
     assert crucifixion.places == ["a15257a"]  # the map's Jerusalem, by OpenBible id
+
+
+def test_catholic_corrections_to_theographic():
+    from scripts import catholic_reference as catholic
+    rec = lambda r, ref, **f: {"id": r, "fields": {"personLookup": ref, "verses": [], **f}}
+    people, _ = theo.parse({"verses": [], "events": [], "places": [], "people": [
+        rec("m", "mary_1938", displayTitle="Mary (Mother of Jesus)", name="Mary", gender="Female", father=["h"]),
+        rec("h", "heli_1484", displayTitle="Heli", name="Heli", gender="Male"),
+        rec("j", "joseph_1715", displayTitle="Joseph (Mary's Husband)", name="Joseph", gender="Male", father=["jc"]),
+        rec("jc", "jacob_1", displayTitle="Jacob", name="Jacob", gender="Male"),
+        rec("x", "jesus_905", displayTitle="Jesus Christ", name="Jesus", gender="Male", father=["j"], mother=["m"]),
+        rec("ja", "james_719", displayTitle="James (Brother of Jesus)", name="James", gender="Male", father=["j"], mother=["m"]),
+        rec("b", "bathsheba_1", displayTitle="Bathsheba", name="Bathsheba", gender="Female", partners=["u"]),
+        rec("u", "uriah_1", displayTitle="Uriah", name="Uriah", gender="Male"),
+    ]})
+    by = {p.ref: p for p in people}
+    james = by["james_719"]
+    assert james.name == "James (brother of the Lord)" and james.slug == "james-brother-of-the-lord"
+    assert james.known_for is None  # not "Son of Joseph": the Church teaches Mary remained a virgin
+    assert by["jesus_905"].known_for == "Son of Mary"  # Joseph was his foster father
+    assert by["mary_1938"].known_for is None  # not "Daughter of Heli"
+    assert by["joseph_1715"].name == "Joseph (husband of Mary)" and by["joseph_1715"].known_for == "Son of Jacob"
+    assert by["bathsheba_1"].known_for == "Wife of Uriah"
+    # The hand-checked data is well formed. Douay-Rheims chapter counts for the books it uses:
+    last = {"SIR": 51, "WIS": 19, "BAR": 6, "TOB": 14, "JDT": 16, "EST": 16, "DAN": 14, "1MA": 16, "2MA": 15}
+    for ref, chapters in catholic.DEUTEROCANON_CHAPTERS.items():
+        assert all(1 <= c <= last[b] for b, c in chapters), ref
+    assert all(re.fullmatch(r"[0-9]{5}[a-z]", x) for x in catholic.CATHOLIC_ENCYCLOPEDIA.values())
 
 
 def test_other_names_and_known_for():
@@ -94,7 +126,8 @@ def test_hand_picked_evidence_points_at_real_rows():
     sources = {s["slug"] for s in seed_evidence.SOURCES}
     roles = {"states", "supports", "contextualizes", "challenges", "discusses"}
     for ref, p in seed_evidence.PEOPLE.items():
-        assert p["attested"] in {"yes", "partial", "no", "unassessed"} and p["wikidata_id"].startswith("Q"), ref
+        assert p["attested"] in {"yes", "partial", "no", "unassessed"}, ref
+        assert p["wikidata_id"] is None or p["wikidata_id"].startswith("Q"), ref
         for slug, role, _ in p["artifacts"]:
             assert slug in artifacts and role in roles, (ref, slug)
             if role in {"states", "supports"}:  # the database rule, checked here too
@@ -134,7 +167,10 @@ def test_import_is_repeatable_and_keeps_hand_written_fields(conn):
     theo.save(conn, people, events)  # again: no duplicates, hand-written text kept
     assert conn.execute(text("SELECT count(*) FROM people")).scalar_one() == 5
     assert conn.execute(text("SELECT description FROM people WHERE slug = 'caiaphas'")).scalar_one() == "Kept."
-    assert conn.execute(text("SELECT count(*) FROM person_passages")).scalar_one() == 6
+    assert conn.execute(text("SELECT count(*) FROM person_passages")).scalar_one() == 7  # with Sirach 48
+    assert conn.execute(text("""SELECT sp.canonical_reference FROM person_passages pp
+                                JOIN scripture_passages sp ON sp.id = pp.passage_id JOIN people p ON p.id = pp.person_id
+                                WHERE p.slug = 'hezekiah-1512' ORDER BY pp.sort_order""")).scalars().all() == ["2 Kings 18:1", "Sirach 48"]
     assert conn.execute(text("""SELECT canonical_reference FROM scripture_passages
                                 WHERE book_code = 'PSA' AND chapter_start = 23""")).scalar_one() == "Psalms 23:1–24:1"
 
@@ -188,6 +224,9 @@ def test_api_and_export_show_people_events_and_evidence(conn, tmp_path):
         # People with evidence come first, then by how often the Bible names them.
         assert [p["slug"] for p in listed] == ["jesus-christ", "hezekiah-1512", "pontius-pilate", "caiaphas", "hezekiah-1514"]
         assert json.loads((tmp_path / "people" / "caiaphas.json").read_text()) == client.get("/api/v1/people/caiaphas").json()
+        pilate = client.get("/api/v1/people/pontius-pilate").json()
+        assert pilate["catholic_encyclopedia_url"] == "https://www.newadvent.org/cathen/12083c.htm"
+        assert "dictionary_text" not in pilate
         event = client.get("/api/v1/events/crucifixion-and-burial").json()
         assert json.loads((tmp_path / "events" / "crucifixion-and-burial.json").read_text()) == event
         assert event["date_label"] is None  # imported events have no dates
@@ -210,7 +249,7 @@ def test_book_and_deuterocanon_data_point_at_real_rows():
     from scripts import seed_books, seed_deuterocanon as dc
     assert len(seed_books.BOOKS) == 73
     # Chapters in the Douay-Rheims for the books the deuterocanon seed uses.
-    last_chapter = {"TOB": 14, "JDT": 16, "DAN": 14, "SIR": 51, "1MA": 16, "2MA": 15}
+    last_chapter = {"TOB": 14, "JDT": 16, "EST": 16, "DAN": 14, "SIR": 51, "BAR": 6, "1MA": 16, "2MA": 15}
     sources = {s["slug"] for s in seed_evidence.SOURCES}
     artifacts = {a["slug"]: a for a in ARTIFACTS}
     for slug, p in dc.PEOPLE.items():
@@ -224,10 +263,12 @@ def test_book_and_deuterocanon_data_point_at_real_rows():
     claim_slugs += [c["slug"] for cs in seed_evidence.EVENTS.values() for c in cs]
     assert len(claim_slugs) == len(set(claim_slugs))
     for slug, e in dc.EVENTS.items():
-        assert all(p in dc.PEOPLE for p in e.get("people", [])), slug
+        # People added here by slug, or Theographic people by id ("daniel_975").
+        assert all(p in dc.PEOPLE or re.fullmatch(r"[a-z]+_[0-9]+", p) for p in e.get("people", [])), slug
         assert all(1 <= c <= last_chapter[b] for b, c in e["chapters"]), slug
         for c in e.get("claims", []):
             assert c.get("sources") or c.get("artifacts"), c["slug"]
+    assert all(re.fullmatch(r"[0-9]{5}[a-z]", p["ce"]) for p in dc.PEOPLE.values() if p.get("ce"))
 
 
 def test_books_and_deuterocanon_load_and_show(conn, tmp_path):

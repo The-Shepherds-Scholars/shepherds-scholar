@@ -3,9 +3,15 @@
     python -m scripts.seed_deuterocanon
 
 Theographic lists the 66 books of the Protestant Bible, so Tobit, Judith, 1 and 2 Maccabees,
-Wisdom, Sirach, Baruch, and the Greek parts of Daniel have no people or events from it. This adds
-the main ones by hand (data_source='curated'), with the evidence from outside the Bible where
-there is some: Josephus and Polybius for the Maccabean period, and the Heliodorus Stele.
+Wisdom, Sirach, Baruch, and the Greek parts of Esther and Daniel have no people or events from it.
+This adds the main ones by hand (data_source='curated'), with the evidence from outside the Bible
+where there is some: Josephus and Polybius for the Maccabean period, and the Heliodorus Stele.
+
+People Theographic already has (Daniel, Jeremiah, Baruch, Mordecai...) get their chapters in these
+books from scripts/catholic_reference.py instead, during the import. Events here can name them by
+Theographic id (with an underscore, like "daniel_975"), which stays the same if their slug changes.
+Wisdom names no one: it speaks in the voice of a king who asked God for wisdom (Wisdom 9), so
+Solomon gets that chapter.
 
 Run after scripts.seed_books (which stores the chapter passages), scripts.seed_artifacts, and
 scripts.seed_evidence (which loads the ancient writers).
@@ -18,7 +24,8 @@ Descriptions and statements are DRAFTS written with AI help, shown as "Being che
 from sqlalchemy import Connection, text
 
 # slug: name, other names, Wikidata id, attested outside Scripture, description, chapters,
-# artifacts (slug, role, note), sources (slug, role, locator, note)
+# artifacts (slug, role, note), sources (slug, role, locator, note), and ce: the person's article in
+# the Catholic Encyclopedia (1913), from Wikidata's P3241, where there is one.
 PEOPLE = {
     "tobit": dict(
         name="Tobit", other=["Tobias the Elder", "Tobi"], wikidata="Q12060123", attested="unassessed",
@@ -33,7 +40,7 @@ PEOPLE = {
         description="Daughter of Raguel, tormented by the demon Asmodeus until she marries Tobias.",
         chapters=[("TOB", 3), ("TOB", 6), ("TOB", 7), ("TOB", 8)]),
     "raphael-the-archangel": dict(
-        name="Raphael", other=["Saint Raphael", "Raphael the Archangel"], wikidata="Q56951", attested="unassessed",
+        name="Raphael", other=["Saint Raphael", "Raphael the Archangel"], wikidata="Q56951", attested="unassessed", ce="12640b",
         description="The archangel who travels with Tobias in disguise and then reveals himself as one of the seven who stand before the Lord.",
         chapters=[("TOB", 3), ("TOB", 5), ("TOB", 12)]),
     "raguel-father-of-sarah": dict(
@@ -44,7 +51,7 @@ PEOPLE = {
         description="Tobit's wife, who supports the family while he is blind and waits for her son's return.",
         chapters=[("TOB", 1), ("TOB", 2), ("TOB", 10), ("TOB", 11)]),
     "asmodeus": dict(
-        name="Asmodeus", other=[], wikidata=None, attested="unassessed",
+        name="Asmodeus", other=[], wikidata=None, attested="unassessed", ce="01792c",
         description="The demon who kills Sarah's seven husbands, driven away when Tobias and Sarah pray.",
         chapters=[("TOB", 3), ("TOB", 8)]),
     "judith-of-bethulia": dict(
@@ -85,7 +92,7 @@ PEOPLE = {
         chapters=[("1MA", 2)],
         sources=[("josephus-antiquities", "states", "12.6.1–4", "Tells how he began the revolt and, dying, handed the leadership to his sons.")]),
     "judas-maccabeus": dict(
-        name="Judas Maccabeus", other=["Judah Maccabee", "Judas Machabeus"], wikidata="Q111559", attested="yes",
+        name="Judas Maccabeus", other=["Judah Maccabee", "Judas Machabeus"], wikidata="Q111559", attested="yes", ce="08541a",
         description="Third son of Mattathias and leader of the revolt, who retook Jerusalem and rededicated the Temple in 164 BCE.",
         chapters=[("1MA", c) for c in range(3, 10)] + [("2MA", 8), ("2MA", 10), ("2MA", 15)],
         sources=[("josephus-antiquities", "states", "Book 12, chapters 6–11",
@@ -133,9 +140,46 @@ PEOPLE = {
         description="A Seleucid general defeated and killed by Judas Maccabeus; the Jews celebrated the victory each year as Nicanor's Day.",
         chapters=[("1MA", 7), ("2MA", 8), ("2MA", 14), ("2MA", 15)],
         sources=[("josephus-antiquities", "states", "Book 12, chapter 10", "Tells his defeat and death at Judas's hands.")]),
+    # Added December 2026, each checked against the Douay-Rheims for the chapters that name them.
+    "simon-son-of-onias": dict(
+        name="Simon son of Onias (high priest)", other=["Simon II"], wikidata=None, attested="unassessed",
+        description="High priest in Jerusalem around 200 BCE, praised in Sirach 50 for repairing and fortifying the Temple.",
+        chapters=[("SIR", 50)]),
+    "jason-high-priest": dict(
+        name="Jason (high priest)", other=["Jason"], wikidata=None, attested="unassessed",
+        description="Brother of Onias III, who bought the high priesthood from Antiochus IV and brought Greek customs into Jerusalem.",
+        chapters=[("2MA", 4), ("2MA", 5)]),
+    "menelaus": dict(
+        name="Menelaus", other=[], wikidata=None, attested="unassessed",
+        description="A high priest who outbid Jason for the office and helped Antiochus IV plunder the Temple; later put to death under Antiochus V.",
+        chapters=[("2MA", 4), ("2MA", 5), ("2MA", 13)]),
+    "antiochus-v-eupator": dict(
+        name="Antiochus V Eupator", other=["Antiochus Eupator", "Antiochus V"], wikidata=None, attested="unassessed",
+        description="Son of Antiochus IV, who became king of the Seleucid Empire as a boy in 164 BCE, with Lysias ruling for him.",
+        chapters=[("1MA", 6), ("2MA", 10), ("2MA", 13)]),
+    "lysias": dict(
+        name="Lysias", other=[], wikidata=None, attested="unassessed",
+        description="Regent of the Seleucid Empire for the young Antiochus V, who led armies against Judas Maccabeus and later made peace.",
+        chapters=[("1MA", 3), ("1MA", 4), ("1MA", 6), ("2MA", 11), ("2MA", 13)]),
+    "demetrius-i-soter": dict(
+        name="Demetrius I Soter", other=["Demetrius I", "Demetrius"], wikidata=None, attested="unassessed",
+        description="Seleucid king from 161 to 150 BCE, who sent Bacchides and Nicanor against Judas Maccabeus.",
+        chapters=[("1MA", 7), ("1MA", 10), ("2MA", 14)]),
+    "bacchides": dict(
+        name="Bacchides", other=[], wikidata=None, attested="unassessed",
+        description="A Seleucid general sent by Demetrius I, whose army defeated and killed Judas Maccabeus.",
+        chapters=[("1MA", 7), ("1MA", 9)]),
+    "alcimus": dict(
+        name="Alcimus", other=["Jacimus"], wikidata=None, attested="unassessed", ce="01273c",
+        description="A priest made high priest by Demetrius I, who opposed Judas Maccabeus.",
+        chapters=[("1MA", 7), ("1MA", 9), ("2MA", 14)]),
+    "razis": dict(
+        name="Razis", other=["Razias"], wikidata=None, attested="unassessed",
+        description="An elder of Jerusalem, called the father of the Jews, who chose death rather than be taken by Nicanor's soldiers.",
+        chapters=[("2MA", 14)]),
 }
 
-# slug: title, chapters, people (slugs), places (map place slugs), claims
+# slug: title, chapters, people (slugs here, or Theographic ids), places (map place slugs), claims
 EVENTS = {
     "tobiass-journey-with-raphael": dict(
         title="Tobias's journey with the angel Raphael", chapters=[("TOB", c) for c in range(5, 12)],
@@ -144,8 +188,27 @@ EVENTS = {
     "judith-saves-bethulia": dict(
         title="Judith saves Bethulia", chapters=[("JDT", c) for c in range(8, 14)],
         people=["judith-of-bethulia", "holofernes", "achior"]),
-    "susanna-and-the-elders": dict(title="Susanna and the elders", chapters=[("DAN", 13)], people=["susanna-of-babylon"]),
-    "bel-and-the-dragon": dict(title="Bel and the Dragon", chapters=[("DAN", 14)]),
+    "mordecais-dream": dict(title="Mordecai's dream", chapters=[("EST", 11)], people=["mordecai_2107"]),
+    "prayers-of-mordecai-and-esther": dict(
+        title="The prayers of Mordecai and Esther", chapters=[("EST", 13), ("EST", 14)], people=["mordecai_2107", "esther_1343"]),
+    "the-praise-of-the-ancestors": dict(
+        title="The praise of the ancestors", chapters=[("SIR", c) for c in range(44, 51)],
+        people=["enoch_1192", "noah_2210", "abraham_58", "isaac_616", "israel_682", "moses_2108", "aaron_1",
+                "phinehas_2349", "joshua_1727", "caleb_537", "samuel_2469", "nathan_2153", "david_994", "solomon_2762",
+                "elijah_1131", "elisha_1153", "hezekiah_1512", "isaiah_617", "josiah_1730", "jeremiah_853",
+                "ezekiel_1237", "zerubbabel_3054", "joshua_893", "nehemiah_2172", "simon-son-of-onias"]),
+    "baruch-reads-his-book-in-babylon": dict(
+        title="Baruch reads his book to the exiles in Babylon", chapters=[("BAR", 1)], people=["baruch_410", "jehoiachin_791"]),
+    "the-letter-of-jeremiah": dict(title="The letter of Jeremiah to the exiles", chapters=[("BAR", 6)], people=["jeremiah_853"]),
+    "prayer-of-azariah-in-the-furnace": dict(
+        title="The prayer of Azariah and the song of the three young men", chapters=[("DAN", 3)],
+        people=["azariah_545", "shadrach_1398", "meshach_2092"]),
+    "susanna-and-the-elders": dict(title="Susanna and the elders", chapters=[("DAN", 13)], people=["susanna-of-babylon", "daniel_975"]),
+    "bel-and-the-dragon": dict(title="Bel and the Dragon", chapters=[("DAN", 14)], people=["daniel_975", "habakkuk_1334"]),
+    "nehemiah-and-the-hidden-fire": dict(title="Nehemiah and the hidden fire", chapters=[("2MA", 1)], people=["nehemiah_2172"]),
+    "jeremiah-hides-the-ark": dict(title="Jeremiah hides the tent, the ark, and the altar", chapters=[("2MA", 2)], people=["jeremiah_853"]),
+    "judas-offers-sacrifice-for-the-dead": dict(
+        title="Judas Maccabeus offers sacrifice for the dead", chapters=[("2MA", 12)], people=["judas-maccabeus"]),
     "heliodorus-at-the-temple": dict(
         title="Heliodorus tries to seize the Temple treasury", chapters=[("2MA", 3)],
         people=["heliodorus", "onias-iii"], places=["jerusalem"],
@@ -228,15 +291,17 @@ def seed(conn: Connection) -> dict[str, int]:
 
     for slug, p in PEOPLE.items():
         pid = conn.execute(text("""
-            INSERT INTO people (slug, name, alternate_names, description, wikidata_id, attested_outside_scripture, data_source)
-            VALUES (:slug, :name, :other, :d, :q, :a, 'curated')
+            INSERT INTO people (slug, name, alternate_names, description, wikidata_id, attested_outside_scripture,
+                                catholic_encyclopedia_id, data_source)
+            VALUES (:slug, :name, :other, :d, :q, :a, :ce, 'curated')
             ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, alternate_names = EXCLUDED.alternate_names,
                 description = EXCLUDED.description, wikidata_id = EXCLUDED.wikidata_id,
-                attested_outside_scripture = EXCLUDED.attested_outside_scripture
+                attested_outside_scripture = EXCLUDED.attested_outside_scripture,
+                catholic_encyclopedia_id = EXCLUDED.catholic_encyclopedia_id
             WHERE people.data_source = 'curated'
             RETURNING id
         """), {"slug": slug, "name": p["name"], "other": p["other"], "d": p["description"], "q": p["wikidata"],
-               "a": p["attested"]}).scalar_one_or_none()
+               "a": p["attested"], "ce": p.get("ce")}).scalar_one_or_none()
         if pid is None:
             raise RuntimeError(f"Slug {slug} belongs to an imported person; choose another")
         for t in ("person_passages", "person_artifacts", "person_sources"):
@@ -256,6 +321,8 @@ def seed(conn: Connection) -> dict[str, int]:
             else:
                 missing.append(f"source {s}")
     person_ids = dict(conn.execute(text("SELECT slug, id FROM people WHERE data_source = 'curated'")).all())
+    person_ids |= dict(conn.execute(text("SELECT source_ref, id FROM people WHERE data_source = 'theographic'")).all())
+    not_loaded: list[str] = []
 
     claims = 0
     for slug, e in EVENTS.items():
@@ -274,7 +341,10 @@ def seed(conn: Connection) -> dict[str, int]:
         conn.execute(text("INSERT INTO event_passages (event_id, passage_id, sort_order) VALUES (:e, :x, :i)"),
                      [{"e": eid, "x": passage[c], "i": i} for i, c in enumerate(e["chapters"])])
         for p in e.get("people", []):
-            conn.execute(text("INSERT INTO event_people (event_id, person_id) VALUES (:e, :p)"), {"e": eid, "p": person_ids[p]})
+            if p in person_ids:
+                conn.execute(text("INSERT INTO event_people (event_id, person_id) VALUES (:e, :p)"), {"e": eid, "p": person_ids[p]})
+            else:
+                not_loaded.append(p)
         for i, pl in enumerate(e.get("places", [])):
             if pl in ids["places"]:
                 conn.execute(text("INSERT INTO event_places (event_id, place_id, stop_order) VALUES (:e, :p, :i)"),
@@ -300,7 +370,10 @@ def seed(conn: Connection) -> dict[str, int]:
             claims += 1
     for m in missing:
         print(f"Skipped: {m} isn't loaded yet.")
-    return {"people": len(PEOPLE), "events": len(EVENTS), "claims": claims, "skipped": len(missing)}
+    for p in sorted(set(not_loaded)):
+        print(f"Skipped: person {p} isn't loaded yet (run scripts.import_theographic first).")
+    return {"people": len(PEOPLE), "events": len(EVENTS), "claims": claims, "skipped": len(missing),
+            "people_not_loaded": len(set(not_loaded))}
 
 
 def main() -> None:

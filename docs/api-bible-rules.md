@@ -1,6 +1,6 @@
 # API.Bible rules
 
-The site uses API.Bible for the NLT and GNT. Using it means agreeing to API.Bible's Minimum
+The site had the NLT and GNT from API.Bible. Both are turned off (migration `catholic_sources`, December 2026) because they were the Protestant editions, without the deuterocanonical books; the site shows the Douay-Rheims. Run `python -m scripts.list_api_bible_translations` to see whether API.Bible offers Catholic editions, and follow this page before turning one on. Using API.Bible means agreeing to API.Bible's Minimum
 Acceptable Use, Strictly Non-commercial Use, and Statement of Orthodoxy agreements, and its Terms of
 Service. Breaking them can get the API key revoked. This page lists each rule and how the project
 follows it. Check it before changing anything that touches Bible text, money, or AI.

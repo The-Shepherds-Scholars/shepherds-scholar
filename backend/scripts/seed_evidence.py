@@ -257,6 +257,36 @@ PEOPLE = {
                        "His own account of taking Babylon. It says he let deported peoples go home, though it doesn't mention the Jews.")],
         "sources": [],
     },
+    # Mary, Joseph, and the "brethren of the Lord", described as the Church teaches. Theographic
+    # lists James, Jude, Joses, and Simon as Mary and Joseph's sons (see scripts/catholic_reference.py).
+    "mary_1938": {
+        "wikidata_id": "Q345", "attested": "unassessed",
+        "description": "The Virgin Mary, Mother of Jesus and Mother of God. The Church teaches that she was conceived without sin, "
+                       "remained a virgin all her life, and was taken body and soul into heaven.",
+        "artifacts": [], "sources": [],
+    },
+    "joseph_1715": {
+        "wikidata_id": "Q128267", "attested": "unassessed",
+        "description": "Saint Joseph, husband of the Virgin Mary and foster father of Jesus, a descendant of David (Matthew 1:16–25).",
+        "artifacts": [], "sources": [],
+    },
+    "james_719": {
+        "wikidata_id": None, "attested": "yes",
+        "description": "Leader of the Church in Jerusalem, called \"the brother of the Lord\" (Galatians 1:19). The Church teaches that "
+                       "Mary remained a virgin, so the \"brethren of the Lord\" were relatives of Jesus, such as cousins. "
+                       "Many identify him with the apostle James son of Alphaeus.",
+        "artifacts": [],
+        "sources": [("josephus-antiquities", "states", "20.9.1 (20.200)",
+                     "Says the high priest Ananus had \"the brother of Jesus, who was called Christ, whose name was James\" stoned, "
+                     "about 62 CE. Josephus uses \"brother\" as the Gospels do; the word doesn't settle how they were related.")],
+    },
+    **{ref: {
+        "wikidata_id": None, "attested": "unassessed",
+        "description": f"One of the four men the Gospels name as the \"brethren\" of Jesus ({verses}). The Church teaches "
+                       "that Mary remained a virgin, so they were relatives of Jesus, not her sons.",
+        "artifacts": [], "sources": [],
+    } for ref, verses in [("jude_1756", "Matthew 13:55; Mark 6:3"), ("joses_1721", "Matthew 13:55; Mark 6:3"),
+                          ("simon_2747", "Matthew 13:55; Mark 6:3")]},
 }
 
 # Theographic event id -> statements about it, each with its evidence.
