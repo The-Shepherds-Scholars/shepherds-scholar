@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ScholarDefinition from "../../components/ScholarDefinition";
 import { useFums } from "./useFums";
 
 type Verse = { chapter: number; verse: number; text: string };
@@ -23,27 +24,54 @@ type Passage = {
   fums_token: string | null;
   fell_back: boolean;
   notice: string | null;
-  citation: string | null;  // API.Bible short citation, e.g. "NLT © 1996, 2004, 2015 Tyndale House Foundation. All rights reserved."
+  citation: string | null;  // API.Bible short citation, e.g. "NLT © 2016 Tyndale House Foundation. All rights reserved."
 };
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
+// The modern translation a reader can switch to: the New Living Translation, Catholic Edition, from
+// API.Bible (code NLT). The Douay-Rheims is the default. The reader's choice is remembered in this
+// browser only, so the next passage opens the same way.
+const MODERN = "NLT";
+const CHOICE_KEY = "passage-translation";
+
+function savedChoice(): string | undefined {
+  try {
+    return localStorage.getItem(CHOICE_KEY) === MODERN ? MODERN : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function PassageText({ passageId, translation }: { passageId: string; translation?: string }) {
   const [passage, setPassage] = useState<Passage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | undefined>(() => translation ?? savedChoice());
+
+  function choose(code: string | undefined) {
+    setChosen(code);
+    try {
+      if (code) localStorage.setItem(CHOICE_KEY, code);
+      else localStorage.removeItem(CHOICE_KEY);
+    } catch {
+      // Private browsing or blocked storage: the choice just isn't remembered.
+    }
+  }
 
   useEffect(() => {
-    const q = translation ? `?translation=${encodeURIComponent(translation)}` : "";
+    const q = chosen ? `?translation=${encodeURIComponent(chosen)}` : "";
     fetch(`${API}/api/v1/passages/${passageId}${q}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(setPassage)
       .catch(() => setError("This passage couldn’t be loaded. Check your connection and try again."));
-  }, [passageId, translation]);
+  }, [passageId, chosen]);
 
   useFums(passage?.fums_token);
 
   if (error) return <p role="alert">{error}</p>;
   if (!passage) return <p aria-busy="true">Loading passage…</p>;
+
+  const modern = chosen === MODERN;
 
   return (
     <figure className="passage">
@@ -54,6 +82,19 @@ export function PassageText({ passageId, translation }: { passageId: string; tra
         )}
       </figcaption>
       <p className="book-origin">{describeBook(passage.book)}</p>
+      <p style={{ margin: "6px 0 10px" }}>
+        <button type="button" className="button button--outline" aria-pressed={modern}
+                onClick={() => choose(modern ? undefined : MODERN)}
+                data-track={modern ? "Passage: back to Douay-Rheims" : "Passage: read in modern English"}
+                style={{ fontSize: 15, padding: "0 14px", minHeight: 44 }}>
+          {modern ? "Back to the Douay-Rheims" : "Read in modern English"}
+        </button>{" "}
+        <span className="small-note">
+          {modern
+            ? <>Showing the <ScholarDefinition term="nltCatholic">New Living Translation, Catholic Edition</ScholarDefinition>.</>
+            : <>Showing the <ScholarDefinition term="douayRheims">Douay-Rheims</ScholarDefinition>.</>}
+        </span>
+      </p>
       {passage.notice && <p className="passage-notice">{passage.notice}</p>}
       {passage.verses ? (
         <blockquote>

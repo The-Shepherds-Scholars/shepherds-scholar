@@ -147,7 +147,7 @@ are new. The tables themselves are explained in [database.md](database.md).
 | `versions/api_bible_citations.py` | The full and short API.Bible citation for each translation, required for API.Bible translations |
 | `versions/artifacts.py` | Artifacts (finds, with authenticity, dates, photos and their licenses) and `claim_artifacts`, plus the rule that only accepted artifacts can support a claim |
 | `versions/books.py` | Each book's slug, other names, description, and draft status |
-| `versions/catholic_sources.py` | Drops Easton's text (`people.dictionary_text`), adds `people.known_for` and `people.catholic_encyclopedia_id`, and turns off the NLT and GNT, deleting their cached text |
+| `versions/catholic_sources.py` | Drops Easton's text (`people.dictionary_text`), adds `people.known_for` and `people.catholic_encyclopedia_id`, switches the NLT to the NLT Catholic Edition (with the deuterocanonical books), and turns off the GNT (its Catholic edition, `61fd76eafa1577c2-01`, could replace it). Deletes both translations' cached text |
 | `versions/people_events.py` | People and events from Theographic (source, dictionary text, verse count, artwork; events without a summary or era, with Bible order), `person_passages`, `person_artifacts`, `person_sources`, and slugs for sources and claims. Extends the evidence rule to people |
 | `versions/artifact_context.py` | Each artifact’s context: `biblical`, or `spread` for the faith’s later spread. Extends the rule so only accepted, biblical artifacts can support a claim |
 

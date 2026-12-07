@@ -43,6 +43,10 @@ def test_paths():
     assert api_bible_path("b", Ref("JHN", 3, 16, 3, 16)) == "/bibles/b/verses/JHN.3.16"
     assert api_bible_path("b", Ref("JHN", 3, 16, 3, 18)) == "/bibles/b/passages/JHN.3.16-JHN.3.18"
     assert api_bible_path("b", Ref("GEN", 12, None, 12, None)) == "/bibles/b/chapters/GEN.12"
+    # The NLT Catholic Edition files Daniel and Esther as Greek Daniel and Greek Esther.
+    nltce = "b907c8622b59a1f7-01"
+    assert api_bible_path(nltce, Ref("DAN", 13, None, 13, None)) == f"/bibles/{nltce}/chapters/DAG.13"
+    assert api_bible_path(nltce, Ref("EST", 4, 14, 4, 14)) == f"/bibles/{nltce}/verses/ESG.4.14"
 
 
 def test_refresh_fetches_once_and_logs(conn):

@@ -115,6 +115,13 @@ export const GLOSSARY = {
     icon: BookOpen,
     url: "https://en.wikipedia.org/wiki/Douay%E2%80%93Rheims_Bible",
   },
+  nltCatholic: {
+    term: "New Living Translation, Catholic Edition",
+    definition: "A modern, easy-to-read English translation of all 73 books of the Catholic Bible, approved for Catholic reading (imprimatur, 2015) but not for use at Mass.",
+    moreInfo: "It translates the meaning of each sentence into everyday English, where the Douay-Rheims follows the Latin word for word. Provided by API.Bible, by permission of Tyndale House Publishers.",
+    icon: BookOpen,
+    url: "https://api.bible",
+  },
   publicDomain: {
     term: "Public domain",
     definition: "Writing whose copyright has run out or never existed, so anyone may share it freely.",

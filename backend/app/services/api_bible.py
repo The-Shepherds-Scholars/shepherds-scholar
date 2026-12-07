@@ -37,9 +37,16 @@ class FetchedPassage:
     fums_token: str | None
 
 
+# Bibles that file a book under a different USFM code. The NLT Catholic Edition has Esther and
+# Daniel only in their Greek forms, with the additions: ESG (Esther, Greek) and DAG (Daniel, Greek).
+BOOK_CODES = {
+    "b907c8622b59a1f7-01": {"EST": "ESG", "DAN": "DAG"},
+}
+
+
 def api_bible_path(bible_id: str, ref: Ref) -> str:
     """Build the request path for a reference (book codes are already USFM, as API.Bible uses)."""
-    b = ref.book
+    b = BOOK_CODES.get(bible_id, {}).get(ref.book, ref.book)
     if ref.verse_start is None:
         if ref.chapter_start != ref.chapter_end:
             raise UnsupportedReference("whole multi-chapter ranges need explicit verses")

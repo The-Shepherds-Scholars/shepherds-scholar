@@ -3,8 +3,9 @@
     python -m scripts.list_api_bible_translations
 
 Needs API_BIBLE_KEY in backend/.env (the key isn't printed). Use it to see whether API.Bible offers
-a Catholic edition of a translation (with the deuterocanonical books) before adding one. The NLT
-and GNT the site had were the Protestant editions, so they're turned off (migration
+a Catholic edition of a translation (with the deuterocanonical books) before adding one, and to
+read each Bible's copyright line, which its citation must follow. The site uses the NLT Catholic
+Edition (b907c8622b59a1f7-01); the GNT is off; its Catholic edition is 61fd76eafa1577c2-01 (migration
 catholic_sources). To add a translation, follow docs/api-bible-rules.md.
 """
 
@@ -29,9 +30,12 @@ def main() -> None:
     rows = []
     for b in bibles:
         about = " ".join(filter(None, [b.get("name"), b.get("nameLocal"), b.get("description"), b.get("abbreviation")]))
-        rows.append((not CATHOLIC.search(about), b["name"], b["abbreviation"], b["id"], b.get("description") or ""))
-    for other, name, abbreviation, bible_id, description in sorted(rows):
+        rows.append((not CATHOLIC.search(about), b["name"], b["abbreviation"], b["id"], b.get("description") or "",
+                     re.sub(r"\s+", " ", b.get("copyright") or "").strip()))
+    for other, name, abbreviation, bible_id, description, copyright_line in sorted(rows):
         print(f"{'' if other else 'CATHOLIC? '}{name} ({abbreviation}) id={bible_id} {description}")
+        if copyright_line:
+            print(f"    copyright: {copyright_line}")
     print(f"\n{len(rows)} English Bibles. Lines marked CATHOLIC? mention a Catholic edition or the deuterocanon; "
           "check each one's books before using it.")
 

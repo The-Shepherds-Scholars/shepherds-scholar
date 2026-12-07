@@ -134,7 +134,7 @@ Mark anything unfinished or unverified so visitors are never misled:
 
 | File | What it does | Why |
 |---|---|---|
-| `PassageText.tsx` | Shows one passage from `/passages/{id}`: the reference, which book and Testament it is from, the text, the translation, any fallback note, and the copyright line | API.Bible requires the copyright line beside every passage it supplies. Not used on a page yet |
+| `PassageText.tsx` | Shows one passage from `/passages/{id}`: the reference, which book and Testament it is from, the text, the translation, any fallback note, and the copyright line. A "Read in modern English" button switches between the Douay-Rheims (default) and the NLT Catholic Edition (`?translation=NLT`); the choice is remembered in `localStorage` | Used by the map, person, event, and book pages. API.Bible requires the copyright line beside every passage it supplies; views are reported with `useFums` |
 | `useFums.ts` | Reports an API.Bible passage view to FUMS, API.Bible's usage tracker | Required by API.Bible's terms. Douay-Rheims passages have no token, so nothing is sent |
 
 ## `src/data/` and `src/styles/`
