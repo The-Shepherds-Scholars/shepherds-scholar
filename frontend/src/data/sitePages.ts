@@ -35,8 +35,8 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: '/miracles', title: 'Miracles',
-    description: 'Events the Church has investigated, what was examined, and where the evidence stops.',
-    keywords: ['miracles', 'eucharistic miracle', 'healing', 'canonization', 'carlo acutis', 'science', 'investigation'],
+    description: 'St. Carlo Acutis’s Eucharistic miracles, by country, each linked to his site.',
+    keywords: ['miracles', 'eucharistic miracle', 'healing', 'canonization', 'carlo acutis', 'science', 'investigation', 'lanciano', 'bolsena', 'sokolka', 'buenos aires', 'miraculous communion'],
   },
   {
     path: '/angels', title: 'Angels and demons',

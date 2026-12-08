@@ -1,44 +1,13 @@
-import type { CSSProperties } from 'react';
+import { useId, useMemo, useState, type CSSProperties } from 'react';
 import ScholarDefinition from '../components/ScholarDefinition';
 import { BeingChecked, ComingSoon } from '../components/StatusTag';
+import {
+  CARLO_LIST_URL, CARLO_MIRACLES, CARLO_SITE, carloUrl, type CarloMiracle, type MiracleSection,
+} from '../data/carloMiracles';
 import './FaithPages.css';
 
 // Ported from the "Miracles" artboard in the design canvas. Theme: Our Lady of Guadalupe (gown).
-
-type Status = 'recognized' | 'investigating' | 'not-recognized';
-
-const STATUS_LABEL: Record<Status, string> = {
-  recognized: 'Recognized by the Church',
-  investigating: 'Under investigation',
-  'not-recognized': 'Not recognized',
-};
-
-interface MiracleRecord {
-  kind: 'Eucharistic miracle' | 'Healing' | 'Canonization miracle';
-  name: string;
-  place: string;
-  year: string;
-  status: Status | null; // null until researched
-  summary: string;
-  investigatedBy: string;
-  sources: Array<{ label: string; url: string }>;
-}
-
-// Placeholders on purpose: fill each one in only from checked Church and scientific sources.
-const RECORDS: MiracleRecord[] = [
-  {
-    kind: 'Eucharistic miracle', name: '[Name of the miracle]', place: '[Place]', year: '[Year]', status: null,
-    summary: '[One-line summary of what was reported]', investigatedBy: '[who], [year]', sources: [],
-  },
-  {
-    kind: 'Healing', name: '[Name of the healing]', place: '[Place]', year: '[Year]', status: null,
-    summary: '[One-line summary of what was reported]', investigatedBy: '[who], [year]', sources: [],
-  },
-  {
-    kind: 'Canonization miracle', name: '[Name of the case]', place: '[Place]', year: '[Year]', status: null,
-    summary: '[One-line summary of what was reported]', investigatedBy: '[who], [year]', sources: [],
-  },
-];
+// The list is St. Carlo Acutis's: each row links to his page for that miracle (see data/carloMiracles.ts).
 
 const PAGE_TOKENS = {
   '--fp-line': '#EAD9DC',
@@ -49,30 +18,158 @@ const PAGE_TOKENS = {
   '--fp-on-dark': '#E6D9DC',
 } as CSSProperties;
 
+const SECTION_TITLE: Record<Exclude<MiracleSection, 'country'>, string> = {
+  saints: 'Saints, mystics, and the Eucharist',
+  ourLady: 'Our Lady and the Eucharist',
+  communions: 'Miraculous Communions',
+};
+
+const ALL = '';
+const COUNTRIES = [...new Set(CARLO_MIRACLES.filter((m) => m.section === 'country').map((m) => m.country!))].sort();
+
+// Lowercase without accents, so "liege" finds Liège and "sokolka" finds Sokółka.
+const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/ł/g, 'l').toLowerCase();
+const haystack = (m: CarloMiracle) => fold([m.title, m.when, m.country, ...(m.people ?? [])].filter(Boolean).join(' '));
+
+// Some of his pages tell two stories; say so, so the reader knows to scroll.
+const SHARED = new Map<string, string[]>();
+for (const m of CARLO_MIRACLES) SHARED.set(m.page, [...(SHARED.get(m.page) ?? []), m.title]);
+
+function MiracleRow({ m, showCountry }: { m: CarloMiracle; showCountry?: boolean }) {
+  const others = (SHARED.get(m.page) ?? []).filter((t) => t !== m.title);
+  return (
+    <li>
+      <a className="fp-miracle" href={carloUrl(m)} target="_blank" rel="noreferrer" data-track="carlo-miracle">
+        <span className="fp-miracle-title">{m.title}</span>
+        <span className="fp-miracle-when">{m.when ?? 'Date on his page'}</span>
+        {(showCountry && m.country) || m.people?.length || others.length ? (
+          <span className="fp-miracle-more">
+            {[
+              showCountry && m.country,
+              m.people?.join(', '),
+              others.length > 0 && `On the same page as ${others.join(' and ')}`,
+            ].filter(Boolean).join(' · ')}
+          </span>
+        ) : null}
+        <span className="fp-miracle-go" aria-hidden="true">↗</span>
+        <span className="visually-hidden"> (St. Carlo’s site, opens in a new tab)</span>
+      </a>
+    </li>
+  );
+}
+
 export default function Miracles() {
+  const searchId = useId();
+  const countryId = useId();
+  const [query, setQuery] = useState('');
+  const [country, setCountry] = useState(ALL);
+
+  const shown = useMemo(() => {
+    const q = fold(query.trim());
+    return CARLO_MIRACLES.filter((m) => (!q || haystack(m).includes(q)) && (country === ALL || m.country === country));
+  }, [query, country]);
+
+  const byCountry = COUNTRIES.map((c) => [c, shown.filter((m) => m.section === 'country' && m.country === c)] as const)
+    .filter(([, list]) => list.length > 0);
+  const themed = (Object.keys(SECTION_TITLE) as Array<keyof typeof SECTION_TITLE>)
+    .map((s) => [s, shown.filter((m) => m.section === s)] as const)
+    .filter(([, list]) => list.length > 0);
+  const placeCount = shown.filter((m) => m.section === 'country').length;
+
   return (
     <main className="fp" style={PAGE_TOKENS}>
       <h1>Miracles</h1>
       <p className="lead">
-        Events the Church has investigated and found no natural explanation for, with what was examined, who examined
-        it, and where the evidence stops and faith begins.
+        <ScholarDefinition term="eucharisticMiracle">Eucharistic miracles</ScholarDefinition> from around the world,
+        gathered by St. Carlo Acutis. Find one by place, country, or year, then read its full story on his site.
       </p>
 
       <section aria-labelledby="carlo-title" className="fp-card fp-feature">
-        <h2 id="carlo-title">Inspired by St. Carlo Acutis</h2>
+        <h2 id="carlo-title">St. Carlo Acutis’s exhibition</h2>
         <p style={{ maxWidth: '64ch' }}>
-          As a teenager, Carlo Acutis built a website cataloguing{' '}
-          <ScholarDefinition term="eucharisticMiracle">Eucharistic miracles</ScholarDefinition> from around the world,
-          with their history and the scientific studies done on them. He died in 2006 at 15, and was{' '}
+          As a teenager, Carlo Acutis built a website and exhibition of Eucharistic miracles from around the world, with
+          their history, photos, and the studies done on them. He died in 2006 at 15, and was{' '}
           <ScholarDefinition term="canonized">canonized</ScholarDefinition> in 2025 as the first millennial saint. This
-          section follows his idea: gather the evidence, show it clearly, and let it point people toward Christ.
+          page lists his miracles so they’re easy to browse. Every story, photo, and source is his, on his site.
         </p>
-        <a href="https://www.miracolieucaristici.org">Visit St. Carlo’s own catalogue of Eucharistic miracles</a>
+        <a href={CARLO_SITE} target="_blank" rel="noreferrer">Visit St. Carlo’s site, miracolieucaristici.org</a>
+      </section>
+
+      <section className="fp-section" aria-labelledby="list-title">
+        <h2 id="list-title">The miracles</h2>
+        <p className="fp-intro">
+          {COUNTRIES.length} countries, from Lanciano in about 750 to Legnica in 2013. Each one opens on St. Carlo’s site.
+        </p>
+
+        <form role="search" className="fp-filters" onSubmit={(e) => e.preventDefault()}>
+          <label htmlFor={searchId}>
+            Find a place, saint, or year
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Try Lanciano, Poland, 1300, or Aquinas"
+              autoComplete="off"
+              maxLength={60}
+            />
+          </label>
+          <label htmlFor={countryId}>
+            Country
+            <select id={countryId} value={country} onChange={(e) => setCountry(e.target.value)}>
+              <option value={ALL}>All countries</option>
+              {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+        </form>
+
+        <p className="fp-small" role="status" style={{ marginTop: 12 }}>
+          {shown.length === 0
+            ? 'No miracles match. Try another spelling, or clear the search.'
+            : `Showing ${placeCount} ${placeCount === 1 ? 'miracle' : 'miracles'} by country`
+              + (themed.length ? `, and ${shown.length - placeCount} more about saints, Our Lady, and Communion` : '')
+              + '.'}
+        </p>
+
+        {byCountry.map(([c, list]) => (
+          <div key={c} className="fp-country">
+            <h3>{c} <span className="fp-count">{list.length}</span></h3>
+            <ul className="fp-miracles">{list.map((m) => <MiracleRow key={m.title + m.page} m={m} />)}</ul>
+          </div>
+        ))}
+
+        {themed.map(([s, list]) => (
+          <div key={s} className="fp-country">
+            <h3>{SECTION_TITLE[s]} <span className="fp-count">{list.length}</span></h3>
+            {s === 'saints' && (
+              <p className="fp-small" style={{ margin: '0 0 10px' }}>
+                Holy men and women whose lives were marked by the Eucharist. Some are{' '}
+                <ScholarDefinition term="blessed">Blessed</ScholarDefinition> or a{' '}
+                <ScholarDefinition term="servantOfGod">Servant of God</ScholarDefinition>, steps on the way to being
+                named a saint.
+              </p>
+            )}
+            {s === 'communions' && (
+              <p className="fp-small" style={{ margin: '0 0 10px' }}>
+                Saints who are said to have received <ScholarDefinition term="communion">Communion</ScholarDefinition>{' '}
+                in a miraculous way. Each of St. Carlo’s two pages tells several of their stories.
+              </p>
+            )}
+            <ul className="fp-miracles">
+              {list.map((m) => <MiracleRow key={m.title + m.page} m={m} showCountry={s === 'ourLady'} />)}
+            </ul>
+          </div>
+        ))}
+
+        <p className="fp-note">
+          The list follows <a href={CARLO_LIST_URL} target="_blank" rel="noreferrer">St. Carlo’s own list</a>, which
+          also has two introductory panels. If a link doesn’t open, his site may be busy; try again later.
+        </p>
       </section>
 
       <section className="fp-section">
-        <h2>How to read a miracle record</h2>
-        <p className="fp-intro">Every record keeps three things apart, so you always know what kind of statement you are reading.</p>
+        <h2>How to read a miracle</h2>
+        <p className="fp-intro">When you read one of these stories, keep three things apart.</p>
         <div className="fp-grid">
           <div className="fp-card">
             <h3>What was reported</h3>
@@ -87,52 +184,16 @@ export default function Miracles() {
             <p>What the Church concluded, and what believers see in it. This is where evidence ends and faith begins.</p>
           </div>
         </div>
-
-        <h3 style={{ margin: '36px 0 12px', fontSize: 19 }}>The status each record carries</h3>
-        <ul className="fp-statuses">
-          {(Object.keys(STATUS_LABEL) as Status[]).map((s) => (
-            <li key={s} className={`fp-status fp-status--${s}`}>{STATUS_LABEL[s]}</li>
-          ))}
-        </ul>
-        <p className="fp-note">
-          Claims the Church looked into and did not recognize are included too. They show how carefully these cases are examined.
-        </p>
       </section>
 
       <section className="fp-section">
-        <h2 style={{ marginBottom: 20 }}>The records</h2>
-        <div className="fp-grid fp-records">
-          {RECORDS.map((r, i) =>
-            r.status === null ? (
-              // Not researched yet: show what's coming, never the template text.
-              <article key={i} className="fp-card fp-record">
-                <p className="fp-kind">{r.kind}</p>
-                <ComingSoon />
-                <p className="fp-summary">
-                  A {r.kind.toLowerCase()} record is being researched: what was reported, who investigated it, what they
-                  concluded, and the sources.
-                </p>
-              </article>
-            ) : (
-            <article key={i} className="fp-card fp-record">
-              <p className="fp-kind">{r.kind}</p>
-              <h3>{r.name}</h3>
-              <p className="fp-place">{r.place} · {r.year}</p>
-              <span className={`fp-status fp-status--small${r.status ? ` fp-status--${r.status}` : ''}`}>
-                {r.status ? STATUS_LABEL[r.status] : '[Status]'}
-              </span>
-              <p className="fp-summary">{r.summary}</p>
-              <p className="fp-small">
-                Investigated by {r.investigatedBy}. Sources:{' '}
-                {r.sources.length
-                  ? r.sources.map((s, j) => (
-                      <span key={s.url}>{j > 0 && ', '}<a href={s.url}>{s.label}</a></span>
-                    ))
-                  : '[links]'}
-              </p>
-            </article>
-            ),
-          )}
+        <h2>Healings and canonization miracles</h2>
+        <div className="fp-card fp-record" style={{ maxWidth: 640 }}>
+          <ComingSoon />
+          <p className="fp-summary">
+            Records of healings, such as those at Lourdes, and of the miracles that led to a saint being canonized, with
+            who investigated them, what they concluded, and the sources.
+          </p>
         </div>
       </section>
 
@@ -140,16 +201,17 @@ export default function Miracles() {
         <h2 id="science-title">What science can and can’t say</h2>
         <p>
           Doctors and scientists can show that they found no natural explanation for something, using the tools they have
-          today. They cannot show that God caused it. That last step is faith, and every record here says so.
+          today. They cannot show that God caused it. That last step is faith.
         </p>
         <p>
           The Church judges approved miracles worthy of belief, but no Catholic is required to believe in any particular
-          one. Test results that were never published for other scientists to check are marked as debated.
+          one. Catholics believe Christ is truly present in every Mass, miracle or not.
         </p>
       </section>
 
       <p className="fp-draft">
-        <BeingChecked /> Draft page, drafted with AI help. Every record will be checked against Church and scientific sources before it is published.
+        <BeingChecked /> The places and dates are copied from St. Carlo’s list and are being checked against it. The
+        page’s other text was drafted with AI help.
       </p>
     </main>
   );

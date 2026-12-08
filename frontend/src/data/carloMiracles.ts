@@ -1,0 +1,167 @@
+// The Eucharistic miracles in St. Carlo Acutis's exhibition, as his site lists them
+// (https://www.miracolieucaristici.org/en/Liste/list.html, read December 8, 2026).
+// Only the place, date, and link are kept here; each miracle's story, photos, and sources stay on his
+// site, and the page links there. Names are his English ones, with a few spellings fixed (Holland to
+// Netherlands, "S. John of the Abbesses" to Sant Joan de les Abadesses, Chiaravalle to Clairvaux).
+// A few entries share one page on his site, as his list links them: La Rochelle and Neuvy Saint
+// Sepulcre, Dronero and San Mauro La Bruca, St. Peter Damian and Scala, and some saints. The two
+// introductory panels are left out; the page links his full list.
+// Built by hand from his list; if his list changes, rebuild it and update docs/updates.
+
+export type MiracleSection = 'country' | 'saints' | 'ourLady' | 'communions';
+
+export interface CarloMiracle {
+  section: MiracleSection;
+  title: string;
+  /** As his list gives it: a year, a range, or a century. Missing where his list has none. */
+  when?: string;
+  country?: string;
+  /** For Our Lady and miraculous communions: the people the page is about. */
+  people?: string[];
+  /** The page on his site, after CARLO_LIST_BASE. */
+  page: string;
+}
+
+export const CARLO_SITE = 'https://www.miracolieucaristici.org';
+export const CARLO_LIST_BASE = 'https://www.miracolieucaristici.org/en/Liste/';
+export const CARLO_LIST_URL = `${CARLO_LIST_BASE}list.html`;
+
+export const carloUrl = (m: CarloMiracle) => CARLO_LIST_BASE + m.page;
+
+export const CARLO_MIRACLES: CarloMiracle[] = [
+  { section: 'country', title: "Buenos Aires", when: "1992–1994–1996", country: "Argentina", page: 'scheda_c.html?nat=argentina&wh=buenosaires' },
+  { section: 'country', title: "Fiecht", when: "1310", country: "Austria", page: 'scheda.html?nat=austria&wh=fiecht' },
+  { section: 'country', title: "Seefeld", when: "1384", country: "Austria", page: 'scheda.html?nat=austria&wh=seefeld' },
+  { section: 'country', title: "Weiten-Raxendorf", when: "1411", country: "Austria", page: 'scheda.html?nat=austria&wh=weiten-raxendorf' },
+  { section: 'country', title: "Bois-Seigneur-Isaac", when: "1405", country: "Belgium", page: 'scheda.html?nat=belgio&wh=boisseigneurisaac' },
+  { section: 'country', title: "Bruges", when: "1203", country: "Belgium", page: 'scheda.html?nat=belgio&wh=bruges' },
+  { section: 'country', title: "Brussels", when: "1370", country: "Belgium", page: 'scheda.html?nat=belgio&wh=bruxelles' },
+  { section: 'country', title: "Herentals", when: "1412", country: "Belgium", page: 'scheda.html?nat=belgio&wh=herentals' },
+  { section: 'country', title: "Herkenrode-Hasselt", when: "1317", country: "Belgium", page: 'scheda.html?nat=belgio&wh=herkenrode' },
+  { section: 'country', title: "Liège", when: "1374", country: "Belgium", page: 'scheda.html?nat=belgio&wh=liege' },
+  { section: 'country', title: "Middleburg-Louvain", when: "1374", country: "Belgium", page: 'scheda.html?nat=belgio&wh=middleburg' },
+  { section: 'country', title: "Tumaco", when: "1906", country: "Colombia", page: 'scheda.html?nat=colombia&wh=tumaco' },
+  { section: 'country', title: "Ludbreg", when: "1411", country: "Croatia", page: 'scheda_b.html?nat=croazia&wh=ludbreg' },
+  { section: 'country', title: "St. Mary of Egypt", when: "4th–5th century", country: "Egypt", page: 'scheda.html?nat=egitto&wh=s_maria_egiziaca' },
+  { section: 'country', title: "Scete", when: "3rd–5th century", country: "Egypt", page: 'scheda.html?nat=egitto&wh=scete' },
+  { section: 'country', title: "Avignon", when: "1433", country: "France", page: 'scheda_b.html?nat=francia&wh=avignone' },
+  { section: 'country', title: "Blanot", when: "1331", country: "France", page: 'scheda.html?nat=francia&wh=blanot' },
+  { section: 'country', title: "Bordeaux", when: "1822", country: "France", page: 'scheda.html?nat=francia&wh=bordeaux' },
+  { section: 'country', title: "Dijon", when: "1430", country: "France", page: 'scheda.html?nat=francia&wh=digione' },
+  { section: 'country', title: "Douai", when: "1254", country: "France", page: 'scheda.html?nat=francia&wh=douai' },
+  { section: 'country', title: "Faverney", when: "1608", country: "France", page: 'scheda.html?nat=francia&wh=faverney' },
+  { section: 'country', title: "La Rochelle", when: "1461", country: "France", page: 'scheda.html?nat=francia&wh=la_rochelle' },
+  { section: 'country', title: "Neuvy Saint Sepulcre", when: "1257", country: "France", page: 'scheda.html?nat=francia&wh=la_rochelle' },
+  { section: 'country', title: "Les Ulmes", when: "1668", country: "France", page: 'scheda.html?nat=francia&wh=les_ulmes' },
+  { section: 'country', title: "Marseille-En-Beauvais", when: "1533", country: "France", page: 'scheda.html?nat=francia&wh=marseille-en-beauvais' },
+  { section: 'country', title: "Paris", when: "1290", country: "France", page: 'scheda_b.html?nat=francia&wh=parigi' },
+  { section: 'country', title: "Pressac", when: "1643", country: "France", page: 'scheda.html?nat=francia&wh=pressac' },
+  { section: 'country', title: "Augsburg", when: "1194", country: "Germany", page: 'scheda_b.html?nat=germania&wh=augsburg' },
+  { section: 'country', title: "Benningen", when: "1216", country: "Germany", page: 'scheda_b.html?nat=germania&wh=benningen' },
+  { section: 'country', title: "Bettbrunn", when: "1125", country: "Germany", page: 'scheda_b.html?nat=germania&wh=bettbrunn' },
+  { section: 'country', title: "Erding", when: "1417", country: "Germany", page: 'scheda_b.html?nat=germania&wh=erding' },
+  { section: 'country', title: "Kranenburg", when: "1280", country: "Germany", page: 'scheda_b.html?nat=germania&wh=kranenburg_bei_kleve' },
+  { section: 'country', title: "Regensburg", when: "1255", country: "Germany", page: 'scheda_b.html?nat=germania&wh=regensburg' },
+  { section: 'country', title: "Walldürn", when: "1330", country: "Germany", page: 'scheda_b.html?nat=germania&wh=walldurn' },
+  { section: 'country', title: "Weingarten", country: "Germany", page: 'scheda_b.html?nat=germania&wh=weingarten' },
+  { section: 'country', title: "Wilsnack", when: "1383", country: "Germany", page: 'scheda.html?nat=germania&wh=wilsnack' },
+  { section: 'country', title: "Chirattakonam", when: "2001", country: "India", page: 'scheda.html?nat=india&wh=chirattakonam' },
+  { section: 'country', title: "Morne-Rouge", when: "1902", country: "Martinique", page: 'scheda.html?nat=isole_della_martinica&wh=morne-rouge' },
+  { section: 'country', title: "Saint-André de la Réunion", when: "1902", country: "Réunion", page: 'scheda.html?nat=isole_della_reunion&wh=saint-andre_de_la_reunion' },
+  { section: 'country', title: "Alatri", when: "1228", country: "Italy", page: 'scheda.html?nat=italia&wh=alatri' },
+  { section: 'country', title: "Saint Clare of Assisi", when: "1240", country: "Italy", page: 'scheda.html?nat=italia&wh=santachiaradassisi' },
+  { section: 'country', title: "Asti", when: "1535", country: "Italy", page: 'scheda_b.html?nat=italia&wh=asti' },
+  { section: 'country', title: "Bagno di Romagna", when: "1412", country: "Italy", page: 'scheda.html?nat=italia&wh=bagnodiromagna' },
+  { section: 'country', title: "Bolsena", when: "1264", country: "Italy", page: 'scheda_b.html?nat=italia&wh=bolsena' },
+  { section: 'country', title: "Canosio", when: "1630", country: "Italy", page: 'scheda.html?nat=italia&wh=canosio' },
+  { section: 'country', title: "Cascia", when: "1330", country: "Italy", page: 'scheda.html?nat=italia&wh=cascia' },
+  { section: 'country', title: "Cava dei Tirreni", when: "1656", country: "Italy", page: 'scheda.html?nat=italia&wh=cavadeitirreni' },
+  { section: 'country', title: "Dronero", when: "1631", country: "Italy", page: 'scheda.html?nat=italia&wh=dronero' },
+  { section: 'country', title: "San Mauro La Bruca", when: "1969", country: "Italy", page: 'scheda.html?nat=italia&wh=dronero' },
+  { section: 'country', title: "Ferrara", when: "1171", country: "Italy", page: 'scheda.html?nat=italia&wh=ferrara' },
+  { section: 'country', title: "Florence", when: "1230–1595", country: "Italy", page: 'scheda_b.html?nat=italia&wh=firenze' },
+  { section: 'country', title: "Gruaro (Valvasone)", when: "1294", country: "Italy", page: 'scheda.html?nat=italia&wh=gruaro' },
+  { section: 'country', title: "Lanciano", when: "750", country: "Italy", page: 'scheda_b.html?nat=italia&wh=lanciano' },
+  { section: 'country', title: "Macerata", when: "1356", country: "Italy", page: 'scheda.html?nat=italia&wh=macerata' },
+  { section: 'country', title: "Mogoro", when: "1604", country: "Italy", page: 'scheda.html?nat=italia&wh=mogoro' },
+  { section: 'country', title: "Morrovalle", when: "1560", country: "Italy", page: 'scheda.html?nat=italia&wh=morrovalle' },
+  { section: 'country', title: "Offida", when: "1273–1280", country: "Italy", page: 'scheda.html?nat=italia&wh=offida' },
+  { section: 'country', title: "Patierno (Naples)", when: "1772", country: "Italy", page: 'scheda.html?nat=italia&wh=patierno' },
+  { section: 'country', title: "Rimini", when: "1227", country: "Italy", page: 'scheda.html?nat=italia&wh=rimini' },
+  { section: 'country', title: "Rome", when: "6th–7th century", country: "Italy", page: 'scheda_b.html?nat=italia&wh=romaa' },
+  { section: 'country', title: "Rome", when: "1610", country: "Italy", page: 'scheda.html?nat=italia&wh=romab' },
+  { section: 'country', title: "Rosano", when: "1948", country: "Italy", page: 'scheda.html?nat=italia&wh=rosano' },
+  { section: 'country', title: "St. Peter Damian", when: "11th century", country: "Italy", page: 'scheda.html?nat=italia&wh=sanpierdamiani' },
+  { section: 'country', title: "Salzano", when: "1517", country: "Italy", page: 'scheda.html?nat=italia&wh=salzano' },
+  { section: 'country', title: "Scala", when: "1732", country: "Italy", page: 'scheda.html?nat=italia&wh=sanpierdamiani' },
+  { section: 'country', title: "Siena", when: "1730", country: "Italy", page: 'scheda.html?nat=italia&wh=caterinadasiena' },
+  { section: 'country', title: "Trani", when: "11th century", country: "Italy", page: 'scheda.html?nat=italia&wh=trani' },
+  { section: 'country', title: "Turin", when: "1453", country: "Italy", page: 'scheda_b.html?nat=italia&wh=torinoa' },
+  { section: 'country', title: "Turin", when: "1640", country: "Italy", page: 'scheda.html?nat=italia&wh=torinob' },
+  { section: 'country', title: "Veroli", when: "1570", country: "Italy", page: 'scheda.html?nat=italia&wh=veroli' },
+  { section: 'country', title: "Volterra", when: "1472", country: "Italy", page: 'scheda.html?nat=italia&wh=volterra' },
+  { section: 'country', title: "Tixtla", when: "2006", country: "Mexico", page: 'scheda_b.html?nat=messico&wh=tixtla' },
+  { section: 'country', title: "Alkmaar", when: "1429", country: "Netherlands", page: 'scheda.html?nat=olanda&wh=alkmaar' },
+  { section: 'country', title: "Amsterdam", when: "1345", country: "Netherlands", page: 'scheda_b.html?nat=olanda&wh=amsterdam' },
+  { section: 'country', title: "Bergen", when: "1421", country: "Netherlands", page: 'scheda.html?nat=olanda&wh=bergen' },
+  { section: 'country', title: "Boxmeer", when: "1400", country: "Netherlands", page: 'scheda.html?nat=olanda&wh=boxmeer' },
+  { section: 'country', title: "Boxtel-Hoogstraten", when: "1380", country: "Netherlands", page: 'scheda.html?nat=olanda&wh=boxtel-hoogstraten' },
+  { section: 'country', title: "Breda-Niervaart", when: "1300", country: "Netherlands", page: 'scheda.html?nat=olanda&wh=breda-niervaart' },
+  { section: 'country', title: "Meerssen", when: "1222–1465", country: "Netherlands", page: 'scheda.html?nat=olanda&wh=meerssen' },
+  { section: 'country', title: "Stiphout", when: "1342", country: "Netherlands", page: 'scheda.html?nat=olanda&wh=stiphout' },
+  { section: 'country', title: "Eten", when: "1649", country: "Peru", page: 'scheda.html?nat=peru&wh=eten' },
+  { section: 'country', title: "Krakow", when: "1345", country: "Poland", page: 'scheda.html?nat=polonia&wh=cracovia' },
+  { section: 'country', title: "Glotowo", when: "1290", country: "Poland", page: 'scheda.html?nat=polonia&wh=glotowo' },
+  { section: 'country', title: "Legnica", when: "2013", country: "Poland", page: 'scheda_b.html?nat=polonia&wh=legnica' },
+  { section: 'country', title: "Poznan", when: "1399", country: "Poland", page: 'scheda.html?nat=polonia&wh=poznan' },
+  { section: 'country', title: "Sokółka", when: "2008", country: "Poland", page: 'scheda_c.html?nat=polonia&wh=sokolka' },
+  { section: 'country', title: "Santarém", when: "1247", country: "Portugal", page: 'scheda_b.html?nat=portogallo&wh=santarem' },
+  { section: 'country', title: "Alboraya-Almacéra", when: "1348", country: "Spain", page: 'scheda_b.html?nat=spagna&wh=alboraya-almacera' },
+  { section: 'country', title: "Alcalà", when: "1597", country: "Spain", page: 'scheda.html?nat=spagna&wh=alcala' },
+  { section: 'country', title: "Alcoy", when: "1568", country: "Spain", page: 'scheda.html?nat=spagna&wh=alcoy' },
+  { section: 'country', title: "Caravaca de la Cruz", when: "1231", country: "Spain", page: 'scheda.html?nat=spagna&wh=caravaca_de_la_cruz' },
+  { section: 'country', title: "Cimballa", when: "1370", country: "Spain", page: 'scheda.html?nat=spagna&wh=cimballa' },
+  { section: 'country', title: "Daroca", when: "1239", country: "Spain", page: 'scheda_b.html?nat=spagna&wh=daroca' },
+  { section: 'country', title: "Gerona", when: "1297", country: "Spain", page: 'scheda.html?nat=spagna&wh=gerona' },
+  { section: 'country', title: "Gorkum-El Escorial", when: "1572", country: "Spain", page: 'scheda.html?nat=spagna&wh=gorkum-el_escorial' },
+  { section: 'country', title: "Guadalupe", when: "1420", country: "Spain", page: 'scheda.html?nat=spagna&wh=guadalupe' },
+  { section: 'country', title: "Ivorra", when: "1010", country: "Spain", page: 'scheda_c.html?nat=spagna&wh=ivorra' },
+  { section: 'country', title: "Moncada", when: "1392", country: "Spain", page: 'scheda.html?nat=spagna&wh=moncada' },
+  { section: 'country', title: "Montserrat", when: "1657", country: "Spain", page: 'scheda.html?nat=spagna&wh=montserrat' },
+  { section: 'country', title: "O'Cebreiro", when: "1300", country: "Spain", page: 'scheda.html?nat=spagna&wh=ocebreiro' },
+  { section: 'country', title: "Onil", when: "1824", country: "Spain", page: 'scheda_b.html?nat=spagna&wh=onil' },
+  { section: 'country', title: "Ponferrada", when: "1533", country: "Spain", page: 'scheda.html?nat=spagna&wh=ponferrada' },
+  { section: 'country', title: "Sant Joan de les Abadesses", when: "1251", country: "Spain", page: 'scheda.html?nat=spagna&wh=s_j_de_las_abadeses' },
+  { section: 'country', title: "Silla", when: "1907", country: "Spain", page: 'scheda.html?nat=spagna&wh=silla' },
+  { section: 'country', title: "Valencia", country: "Spain", page: 'scheda_b.html?nat=spagna&wh=valencia' },
+  { section: 'country', title: "Zaragoza", when: "1427", country: "Spain", page: 'scheda.html?nat=spagna&wh=zaragoza' },
+  { section: 'country', title: "Ettiswil", when: "1447", country: "Switzerland", page: 'scheda_b.html?nat=svizzera&wh=ettiswil' },
+  { section: 'country', title: "Betania", when: "1991", country: "Venezuela", page: 'scheda.html?nat=venezuela&wh=betania' },
+  { section: 'saints', title: "Saint Margaret Mary Alacoque – Sacred Heart of Jesus", when: "17th century", page: 'scheda.html?nat=miracoli&wh=sacrocuore' },
+  { section: 'saints', title: "Saint Thomas Aquinas", when: "1224–1274", page: 'scheda.html?nat=miracoli&wh=tommasodaquino' },
+  { section: 'saints', title: "Saint Francis of Assisi", when: "13th century", page: 'scheda.html?nat=miracoli&wh=francescodassisi' },
+  { section: 'saints', title: "Saint Bernard of Clairvaux", when: "12th century", page: 'scheda.html?nat=miracoli&wh=chiaravalle-bosco' },
+  { section: 'saints', title: "Saint John Bosco", when: "1848", page: 'scheda.html?nat=miracoli&wh=chiaravalle-bosco' },
+  { section: 'saints', title: "Saint Germaine Cousin (Pibrac)", when: "1589", page: 'scheda.html?nat=miracoli&wh=pibrac' },
+  { section: 'saints', title: "Saint Egidio", page: 'scheda.html?nat=miracoli&wh=egidio' },
+  { section: 'saints', title: "Saint Stanislaus Kostka", when: "1550–1568", page: 'scheda.html?nat=miracoli&wh=kostka' },
+  { section: 'saints', title: "Saint Faustina Kowalska", when: "20th century", page: 'scheda.html?nat=miracoli&wh=kowalska' },
+  { section: 'saints', title: "Saint Satyrus", when: "4th century", page: 'scheda.html?nat=miracoli&wh=satiro' },
+  { section: 'saints', title: "Saint Catherine of Siena", when: "1347–1380", page: 'scheda.html?nat=miracoli&wh=siena' },
+  { section: 'saints', title: "Blessed Alexandrina Maria da Costa", when: "1904–1955", page: 'scheda.html?nat=miracoli&wh=dacosta' },
+  { section: 'saints', title: "Blessed Anne Catherine Emmerich", when: "1774–1824", page: 'scheda.html?nat=miracoli&wh=emmerick' },
+  { section: 'saints', title: "Blessed Mary of the Passion", when: "1866–1912", page: 'scheda.html?nat=miracoli&wh=mariadellapassione' },
+  { section: 'saints', title: "Blessed Nicholas Steno", page: 'scheda.html?nat=miracoli&wh=steensen' },
+  { section: 'saints', title: "St. Nicholas of Flue", when: "1417", page: 'scheda.html?nat=miracoli&wh=steensen' },
+  { section: 'saints', title: "Servant of God Anne-Louise Lateau", when: "1850", page: 'scheda.html?nat=miracoli&wh=steensen' },
+  { section: 'saints', title: "Servant of God Marthe Robin", when: "1902–1981", page: 'scheda.html?nat=miracoli&wh=robin' },
+  { section: 'saints', title: "André Frossard", when: "20th century", page: 'scheda.html?nat=miracoli&wh=frossard' },
+  { section: 'saints', title: "Teresa Neumann", when: "1898–1962", page: 'scheda.html?nat=miracoli&wh=neumann' },
+  { section: 'ourLady', title: "Calanda", when: "1640", country: "Spain", people: ["Miguel-Juan Pellicer"], page: 'scheda.html?nat=miracoli&wh=calanda' },
+  { section: 'ourLady', title: "Fatima", when: "1916", country: "Portugal", people: ["The Angel of Peace"], page: 'scheda_c.html?nat=miracoli&wh=angelodellapace' },
+  { section: 'ourLady', title: "Guadalupe", when: "1531", country: "Mexico", people: ["Juan Diego"], page: 'scheda.html?nat=miracoli&wh=guadalupe-messico' },
+  { section: 'ourLady', title: "Lourdes", when: "1888", country: "France", people: ["Saint Bernadette"], page: 'scheda.html?nat=miracoli&wh=lourdes' },
+  { section: 'ourLady', title: "Paris", when: "1830", country: "France", people: ["Saint Catherine Labouré"], page: 'scheda.html?nat=miracoli&wh=parigi2' },
+  { section: 'communions', title: "Miraculous Communions (part 1)", people: ["Blessed Emilia Bicchieri", "Blessed Imelda Lambertini", "Blessed James of Montieri", "Blessed Thomas of Cori", "Saint Bernard", "Saint Bonaventure", "Saint Gerard Majella", "Saint Jerome", "Saint Juliana Falconieri", "Saint Lucia Filippini", "Saint Maria Francesca of the Five Wounds", "Saint Secondo"], page: 'scheda.html?nat=miracoli&wh=comunioni1' },
+  { section: 'communions', title: "Miraculous Communions (part 2)", people: ["Blessed Angela of Foligno", "Saint Agnes Segni", "Saint Clare Montefalco", "Saint Frances of Rome", "Saint Gregory the Great", "Saint Teresa of Avila"], page: 'scheda.html?nat=miracoli&wh=comunioni2' },
+];

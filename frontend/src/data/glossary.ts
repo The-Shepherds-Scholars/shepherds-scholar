@@ -143,6 +143,20 @@ export const GLOSSARY = {
     icon: Cross,
     url: "https://en.wikipedia.org/wiki/Canonization",
   },
+  blessed: {
+    term: "Blessed",
+    definition: "The title of someone the Church has beatified: declared to be in heaven, and honored in a local area or religious order.",
+    moreInfo: "It is the last step before canonization. Usually one miracle attributed to the person’s prayers is needed, except for martyrs.",
+    icon: Cross,
+    url: "https://en.wikipedia.org/wiki/Beatification",
+  },
+  servantOfGod: {
+    term: "Servant of God",
+    definition: "The title of someone whose cause for sainthood has been opened, while the Church studies their life.",
+    moreInfo: "The steps are Servant of God, Venerable, Blessed, and Saint. The title doesn’t mean the Church has decided anything yet.",
+    icon: Cross,
+    url: "https://en.wikipedia.org/wiki/Servant_of_God",
+  },
   deuterocanonical: {
     term: "Deuterocanonical",
     definition: "Seven Old Testament books in Catholic Bibles but not in most Protestant ones: Tobit, Judith, 1 and 2 Maccabees, Wisdom, Sirach, and Baruch.",
