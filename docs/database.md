@@ -135,7 +135,7 @@ UPDATE artifacts SET notes_status = 'checked', authenticity = 'accepted' WHERE s
 
 | Table | Holds | Why it's designed this way |
 |---|---|---|
-| `bible_translations` | Each translation: code, name, `local` or `api_bible`, API.Bible ID, numbering system, license, copyright notice, full and short citation, what it was translated from, whether it includes the deuterocanonical books, default, enabled | Exactly one default, and it must be local, so the site can always show something without the network. Current rows: DRC (default), NLT, GNT |
+| `bible_translations` | Each translation: code, name, `local` or `api_bible`, API.Bible ID, numbering system, license, copyright notice, full and short citation, what it was translated from, whether it includes the deuterocanonical books, default, enabled | Exactly one default, and it must be local, so the site can always show something without the network. Current rows: DRC (default), NLT (the Catholic Edition), and GNT (turned off) |
 | `local_verses` | Every verse of the Douay-Rheims (35,805 verses, 73 books) | Public domain, so it's stored in full and served at no cost |
 | `passage_cache` | API.Bible text for a passage and translation, with its copyright line, FUMS token, and fetch time | Filled only by the daily job. Rows over 30 days old are never shown and are deleted, per API.Bible's terms |
 | `daily_readings` | Each date's Mass title, the reading references (as JSON), the USCCB link, provider, fetch time | References only, since the lectionary text is copyrighted. One row per date and type of Mass |

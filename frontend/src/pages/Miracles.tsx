@@ -29,31 +29,41 @@ const COUNTRIES = [...new Set(CARLO_MIRACLES.filter((m) => m.section === 'countr
 
 // Lowercase without accents, so "liege" finds Liège and "sokolka" finds Sokółka.
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/ł/g, 'l').toLowerCase();
-const haystack = (m: CarloMiracle) => fold([m.title, m.when, m.country, ...(m.people ?? [])].filter(Boolean).join(' '));
+const haystack = (m: CarloMiracle) =>
+  fold([m.title, m.name, m.when, m.country, m.where, m.summary, ...(m.people ?? [])].filter(Boolean).join(' '));
 
 // Some of his pages tell two stories; say so, so the reader knows to scroll.
 const SHARED = new Map<string, string[]>();
-for (const m of CARLO_MIRACLES) SHARED.set(m.page, [...(SHARED.get(m.page) ?? []), m.title]);
+for (const m of CARLO_MIRACLES) SHARED.set(m.page, [...(SHARED.get(m.page) ?? []), m.name]);
 
-function MiracleRow({ m, showCountry }: { m: CarloMiracle; showCountry?: boolean }) {
-  const others = (SHARED.get(m.page) ?? []).filter((t) => t !== m.title);
+function MiracleCard({ m, showCountry }: { m: CarloMiracle; showCountry?: boolean }) {
+  const others = (SHARED.get(m.page) ?? []).filter((t) => t !== m.name);
+  const place = [m.where, showCountry && m.country].filter(Boolean).join(', ');
   return (
-    <li>
-      <a className="fp-miracle" href={carloUrl(m)} target="_blank" rel="noreferrer" data-track="carlo-miracle">
-        <span className="fp-miracle-title">{m.title}</span>
-        <span className="fp-miracle-when">{m.when ?? 'Date on his page'}</span>
-        {(showCountry && m.country) || m.people?.length || others.length ? (
-          <span className="fp-miracle-more">
-            {[
-              showCountry && m.country,
-              m.people?.join(', '),
-              others.length > 0 && `On the same page as ${others.join(' and ')}`,
-            ].filter(Boolean).join(' · ')}
-          </span>
-        ) : null}
-        <span className="fp-miracle-go" aria-hidden="true">↗</span>
-        <span className="visually-hidden"> (St. Carlo’s site, opens in a new tab)</span>
-      </a>
+    <li className="fp-miracle">
+      {m.image ? (
+        <figure className="fp-miracle-photo">
+          <img src={m.image.src} alt={m.image.alt} loading="lazy" decoding="async" width={480} height={300} />
+          <figcaption>
+            Photo: {m.image.credit} · {m.image.license} ·{' '}
+            <a href={m.image.page} target="_blank" rel="noreferrer">source</a>
+          </figcaption>
+        </figure>
+      ) : (
+        <div className="fp-miracle-photo fp-miracle-photo--none" aria-hidden="true">✠</div>
+      )}
+      <div className="fp-miracle-body">
+        <p className="fp-miracle-when">{m.when ?? 'Date not given'}</p>
+        <h4>{m.name}</h4>
+        {place && <p className="fp-miracle-where">{place}</p>}
+        <p className="fp-miracle-summary">{m.summary}</p>
+        {m.people && m.people.length > 1 && <p className="fp-miracle-where">{m.people.join(' · ')}</p>}
+        {others.length > 0 && <p className="fp-miracle-where">His page also tells: {others.join(' and ')}.</p>}
+        <a className="fp-miracle-go" href={carloUrl(m)} target="_blank" rel="noreferrer" data-track="carlo-miracle">
+          Read the full story on St. Carlo’s site<span aria-hidden="true"> ↗</span>
+          <span className="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </div>
     </li>
   );
 }
@@ -109,7 +119,7 @@ export default function Miracles() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Try Lanciano, Poland, 1300, or Aquinas"
+              placeholder="Try Lanciano, Poland, 1300, blood, or Aquinas"
               autoComplete="off"
               maxLength={60}
             />
@@ -134,7 +144,7 @@ export default function Miracles() {
         {byCountry.map(([c, list]) => (
           <div key={c} className="fp-country">
             <h3>{c} <span className="fp-count">{list.length}</span></h3>
-            <ul className="fp-miracles">{list.map((m) => <MiracleRow key={m.title + m.page} m={m} />)}</ul>
+            <ul className="fp-miracles">{list.map((m) => <MiracleCard key={m.title + m.page} m={m} />)}</ul>
           </div>
         ))}
 
@@ -156,7 +166,7 @@ export default function Miracles() {
               </p>
             )}
             <ul className="fp-miracles">
-              {list.map((m) => <MiracleRow key={m.title + m.page} m={m} showCountry={s === 'ourLady'} />)}
+              {list.map((m) => <MiracleCard key={m.title + m.page} m={m} showCountry={s === 'ourLady'} />)}
             </ul>
           </div>
         ))}
@@ -210,8 +220,9 @@ export default function Miracles() {
       </section>
 
       <p className="fp-draft">
-        <BeingChecked /> The places and dates are copied from St. Carlo’s list and are being checked against it. The
-        page’s other text was drafted with AI help.
+        <BeingChecked /> The names, places, and dates come from St. Carlo’s list and panels. Each short description was
+        written with AI help from his panel, in our own words, and is being checked against it. The photos are from
+        Wikimedia Commons, not from his exhibition, and show the place, church, or person.
       </p>
     </main>
   );
