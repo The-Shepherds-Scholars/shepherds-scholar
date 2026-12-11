@@ -47,6 +47,9 @@ export function PassageText({ passageId, translation }: { passageId: string; tra
   const [passage, setPassage] = useState<Passage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | undefined>(() => translation ?? savedChoice());
+  // Set when the modern translation couldn't be loaded and the Douay-Rheims is shown instead.
+  const [modernFailed, setModernFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumped to try the modern translation again
 
   function choose(code: string | undefined) {
     setChosen(code);
@@ -59,19 +62,32 @@ export function PassageText({ passageId, translation }: { passageId: string; tra
   }
 
   useEffect(() => {
-    const q = chosen ? `?translation=${encodeURIComponent(chosen)}` : "";
-    fetch(`${API}/api/v1/passages/${passageId}${q}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(setPassage)
-      .catch(() => setError("This passage couldn’t be loaded. Check your connection and try again."));
-  }, [passageId, chosen]);
+    let current = true;
+    const load = (code: string | undefined) =>
+      fetch(`${API}/api/v1/passages/${passageId}${code ? `?translation=${encodeURIComponent(code)}` : ""}`)
+        .then((r) => (r.ok ? r.json() as Promise<Passage> : Promise.reject(new Error(`HTTP ${r.status}`))));
+    setError(null);
+    setModernFailed(false);
+    load(chosen)
+      // If the modern translation can't be loaded (turned off, or API.Bible unreachable), show the
+      // Douay-Rheims instead of an error, so the passage never disappears.
+      .catch((e) => {
+        if (!chosen) throw e;
+        if (current) setModernFailed(true);
+        try { localStorage.removeItem(CHOICE_KEY); } catch { /* not remembered anyway */ }
+        return load(undefined);
+      })
+      .then((p) => { if (current) setPassage(p); })
+      .catch(() => { if (current) setError("This passage couldn’t be loaded. Check your connection and try again."); });
+    return () => { current = false; };
+  }, [passageId, chosen, attempt]);
 
   useFums(passage?.fums_token);
 
   if (error) return <p role="alert">{error}</p>;
   if (!passage) return <p aria-busy="true">Loading passage…</p>;
 
-  const modern = chosen === MODERN;
+  const modern = chosen === MODERN && !modernFailed;
 
   return (
     <figure className="passage">
@@ -84,7 +100,7 @@ export function PassageText({ passageId, translation }: { passageId: string; tra
       <p className="book-origin">{describeBook(passage.book)}</p>
       <p style={{ margin: "6px 0 10px" }}>
         <button type="button" className="button button--outline" aria-pressed={modern}
-                onClick={() => choose(modern ? undefined : MODERN)}
+                onClick={() => (modernFailed ? setAttempt((a) => a + 1) : choose(modern ? undefined : MODERN))}
                 data-track={modern ? "Passage: back to Douay-Rheims" : "Passage: read in modern English"}
                 style={{ fontSize: 15, padding: "0 14px", minHeight: 44 }}>
           {modern ? "Back to the Douay-Rheims" : "Read in modern English"}
@@ -95,6 +111,12 @@ export function PassageText({ passageId, translation }: { passageId: string; tra
             : <>Showing the <ScholarDefinition term="douayRheims">Douay-Rheims</ScholarDefinition>.</>}
         </span>
       </p>
+      {modernFailed && (
+        <p className="passage-notice" role="status">
+          The modern English translation couldn’t be loaded right now, so this is the Douay-Rheims. Try the
+          button again later.
+        </p>
+      )}
       {passage.notice && <p className="passage-notice">{passage.notice}</p>}
       {passage.verses ? (
         <blockquote>
